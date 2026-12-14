@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dumper Partnership Live Hisheb</title>
+  <title>डम्पर पार्टनरशिप हिशोब</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
     body { background-color: #f4f6f9; font-family: system-ui, -apple-system, sans-serif; font-size: 14px; }
@@ -14,153 +14,321 @@
     .history-box { background: #f8f9fa; border-radius: 6px; padding: 6px 10px; margin-top: 6px; border-left: 3px solid #198754; }
     .auto-badge { background-color: #e7f1ff; color: #084298; border: 1px solid #b6d4fe; font-size: 11px; padding: 2px 6px; border-radius: 4px; }
     .repay-badge { background-color: #d1e7dd; color: #0f5132; border: 1px solid #badbcc; font-size: 11px; padding: 2px 6px; border-radius: 4px; }
+    .btn-icon { padding: 1px 6px; font-size: 12px; line-height: 1.4; }
   </style>
 </head>
 <body>
 
-<!-- ==================== LOGIN SCREEN ==================== -->
+<!-- ==================== लॉगिन स्क्रीन ==================== -->
 <div id="loginView" class="container justify-content-center align-items-center" style="min-height: 100vh; display: flex;">
   <div class="card p-4 shadow-sm text-center" style="max-width: 380px; width: 100%;">
-    <h4 class="fw-bold mb-2">🚛 Dumper Hisheb</h4>
-    <p class="text-muted small mb-3">Fakt authorized partners sathi. Pudhe janyasathi tumchya Gmail ne sign in kara.</p>
+    <h4 class="fw-bold mb-2">🚛 डम्पर पार्टनरशिप हिशोब</h4>
+    <p class="text-muted small mb-3">फक्त अधिकृत पार्टनर्ससाठी. पुढे जाण्यासाठी तुमच्या Gmail ने साइन इन करा.</p>
     <button id="googleLoginBtn" class="btn btn-dark w-100 fw-bold py-2">
-      Sign in with Google
+      Google ने साइन इन करा
     </button>
     <div id="authError" class="text-danger small mt-2 fw-bold"></div>
   </div>
 </div>
 
-<!-- ==================== MAIN APP SCREEN ==================== -->
+<!-- ==================== मुख्य ॲप स्क्रीन ==================== -->
 <div id="appView" class="container py-3" style="max-width: 760px; display: none;">
   <div class="d-flex justify-content-between align-items-center mb-2">
-    <h5 class="fw-bold mb-0">🚛 Dumper Live Hisheb</h5>
+    <h5 class="fw-bold mb-0">🚛 डम्पर लाईव्ह हिशोब</h5>
     <div class="d-flex align-items-center gap-2">
-      <span id="syncStatus" class="badge bg-secondary">Connecting...</span>
-      <button id="logoutBtn" class="btn btn-outline-danger btn-sm py-0">Logout</button>
+      <span id="syncStatus" class="badge bg-secondary">जोडत आहे...</span>
+      <button id="logoutBtn" class="btn btn-outline-danger btn-sm py-0">लॉगआउट</button>
     </div>
   </div>
-  <div class="small text-muted mb-3">Logged in: <b id="userEmailDisplay"></b></div>
+  <div class="small text-muted mb-2">लॉगिन ईमेल: <b id="userEmailDisplay"></b></div>
 
-  <!-- Summary Dashboard -->
-  <div class="row g-2 mb-3 text-center">
-    <div class="col-6 col-md-3"><div class="card p-2 card-stat shadow-sm"><small class="text-muted">Total Bhade</small><h6 class="fw-bold mb-0" id="totBilled">₹0</h6></div></div>
-    <div class="col-6 col-md-3"><div class="card p-2 card-pending shadow-sm"><small class="text-muted">Party Pending</small><h6 class="fw-bold text-warning mb-0" id="totPending">₹0</h6></div></div>
-    <div class="col-6 col-md-3"><div class="card p-2 card-expense shadow-sm"><small class="text-muted">Total Kharch</small><h6 class="fw-bold text-danger mb-0" id="totExpense">₹0</h6></div></div>
-    <div class="col-6 col-md-3"><div class="card p-2 card-profit shadow-sm"><small class="text-muted">Net Profit</small><h6 class="fw-bold text-success mb-0" id="netProfit">₹0</h6></div></div>
+  <!-- रिपोर्ट आणि डाउनलोड बार -->
+  <div class="card p-2 mb-3 shadow-sm bg-white">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <label class="small fw-bold mb-0">रिपोर्ट महिना:</label>
+        <input type="month" id="reportMonth" class="form-control form-control-sm w-auto">
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-success btn-sm fw-bold" onclick="exportToExcel()">📊 Excel डाउनलोड</button>
+        <button class="btn btn-outline-dark btn-sm fw-bold" onclick="exportToPDF()">🖨️ PDF / प्रिंट</button>
+      </div>
+    </div>
   </div>
 
-  <!-- Tabs -->
+  <!-- डॅशबोर्ड सारांश -->
+  <div class="row g-2 mb-3 text-center">
+    <div class="col-6 col-md-3">
+      <div class="card p-2 card-stat shadow-sm">
+        <small class="text-muted">एकूण ठरलेले भाडे</small>
+        <h6 class="fw-bold mb-0" id="totBilled">₹0</h6>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card p-2 card-pending shadow-sm">
+        <small class="text-muted">पार्टीकडे येणे बाकी</small>
+        <h6 class="fw-bold text-warning mb-0" id="totPending">₹0</h6>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card p-2 card-expense shadow-sm">
+        <small class="text-muted">एकूण खर्च</small>
+        <h6 class="fw-bold text-danger mb-0" id="totExpense">₹0</h6>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card p-2 card-profit shadow-sm">
+        <small class="text-muted">निव्वळ नफा (जमा - खर्च)</small>
+        <h6 class="fw-bold text-success mb-0" id="netProfit">₹0</h6>
+      </div>
+    </div>
+  </div>
+
+  <!-- टॅब्स -->
   <ul class="nav nav-pills nav-fill mb-3 bg-white p-1 rounded shadow-sm">
-    <li class="nav-item"><button class="nav-link active" id="btn-trips" onclick="showTab('trips')">1. Khep & Jama</button></li>
-    <li class="nav-item"><button class="nav-link" id="btn-expenses" onclick="showTab('expenses')">2. Kharch</button></li>
-    <li class="nav-item"><button class="nav-link" id="btn-partners" onclick="showTab('partners')">3. Partner Hisheb</button></li>
+    <li class="nav-item"><button class="nav-link active" id="btn-trips" onclick="showTab('trips')">१. खेप आणि जमा</button></li>
+    <li class="nav-item"><button class="nav-link" id="btn-expenses" onclick="showTab('expenses')">२. खर्च / ड्रायव्हर</button></li>
+    <li class="nav-item"><button class="nav-link" id="btn-partners" onclick="showTab('partners')">३. पार्टनर हिशोब</button></li>
   </ul>
 
-  <!-- TAB 1: TRIPS -->
+  <!-- ==================== टॅब १: खेप आणि जमा ==================== -->
   <div id="tab-trips">
     <div class="card p-3 mb-3 shadow-sm">
-      <h6 class="fw-bold">Navin Khep Nondva</h6>
+      <h6 class="fw-bold">नवीन खेप नोंदवा</h6>
       <form id="tripForm" class="row g-2">
-        <div class="col-6"><input type="date" id="tDate" class="form-control form-control-sm" required></div>
-        <div class="col-6"><input type="text" id="tParty" class="form-control form-control-sm" placeholder="Party / Site Nav" required></div>
-        <div class="col-12"><input type="text" id="tRoute" class="form-control form-control-sm" placeholder="Kuthun -> Kuthe" required></div>
-        <div class="col-4"><input type="number" id="tTotal" class="form-control form-control-sm" placeholder="Tharlele ₹" required></div>
-        <div class="col-4"><input type="number" id="tPaid" class="form-control form-control-sm" placeholder="Suruvat Jama ₹" value="0" required></div>
+        <div class="col-6">
+          <label class="small text-muted">तारीख</label>
+          <input type="date" id="tDate" class="form-control form-control-sm" required>
+        </div>
+        <div class="col-6">
+          <label class="small text-muted">पार्टी / साईटचे नाव</label>
+          <input type="text" id="tParty" class="form-control form-control-sm" placeholder="उदा. पाटील कन्स्ट्रक्शन" required>
+        </div>
+        <div class="col-12">
+          <label class="small text-muted">कुठून ते कुठे (मार्ग)</label>
+          <input type="text" id="tRoute" class="form-control form-control-sm" placeholder="उदा. खाण ते कोल्हापूर" required>
+        </div>
         <div class="col-4">
+          <label class="small text-muted">ठरलेले भाडे (₹)</label>
+          <input type="number" id="tTotal" class="form-control form-control-sm" placeholder="₹" required>
+        </div>
+        <div class="col-4">
+          <label class="small text-muted">सुरुवातीला जमा (₹)</label>
+          <input type="number" id="tPaid" class="form-control form-control-sm" value="0" required>
+        </div>
+        <div class="col-4">
+          <label class="small text-muted">पैसे कसे मिळाले</label>
           <select id="tMode" class="form-select form-select-sm">
-            <option value="Cash">Cash</option>
-            <option value="UPI/Bank">UPI / Bank</option>
-            <option value="Pending">Pending</option>
+            <option value="रोख (Cash)">रोख (Cash)</option>
+            <option value="UPI / बँक">UPI / बँक</option>
+            <option value="बाकी (Pending)">बाकी (Pending)</option>
           </select>
         </div>
-        <div class="col-12"><input type="text" id="tDesc" class="form-control form-control-sm" placeholder="Jama Description"></div>
-        <div class="col-12"><button type="submit" class="btn btn-primary btn-sm w-100 fw-bold">Khep Save Kara</button></div>
+        <div class="col-12">
+          <input type="text" id="tDesc" class="form-control form-control-sm" placeholder="जमा तपशील (उदा. ॲडव्हान्स रोख घेतले / कोणाकडे जमा)">
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold">खेप सेव्ह करा</button>
+        </div>
       </form>
     </div>
     <div id="tripList"></div>
   </div>
 
-  <!-- TAB 2: EXPENSES -->
+  <!-- ==================== टॅब २: खर्च ==================== -->
   <div id="tab-expenses" style="display:none;">
     <div class="card p-3 mb-3 shadow-sm">
-      <h6 class="fw-bold">Kharch Nondva</h6>
+      <h6 class="fw-bold">खर्च नोंदवा (डिझेल / मेंटेनन्स / ड्रायव्हर)</h6>
       <form id="expForm" class="row g-2">
-        <div class="col-6"><input type="date" id="eDate" class="form-control form-control-sm" required></div>
         <div class="col-6">
+          <label class="small text-muted">तारीख</label>
+          <input type="date" id="eDate" class="form-control form-control-sm" required>
+        </div>
+        <div class="col-6">
+          <label class="small text-muted">खर्चाचा प्रकार</label>
           <select id="eCat" class="form-select form-select-sm">
-            <option value="Diesel">Diesel</option>
-            <option value="Driver Payment">Driver Payment / Bhatta</option>
-            <option value="Maintenance">Maintenance / Repair</option>
-            <option value="Toll/RTO">Toll / RTO / Hafta</option>
+            <option value="डिझेल (Diesel)">डिझेल (Diesel)</option>
+            <option value="ड्रायव्हर पगार / भत्ता">ड्रायव्हर पगार / भत्ता</option>
+            <option value="मेंटेनन्स / दुरुस्ती">मेंटेनन्स / दुरुस्ती</option>
+            <option value="टोल / RTO / इतर">टोल / RTO / इतर</option>
           </select>
         </div>
-        <div class="col-7"><input type="text" id="eNote" class="form-control form-control-sm" placeholder="Tapshil" required></div>
-        <div class="col-5"><input type="number" id="eAmt" class="form-control form-control-sm" placeholder="Kharch ₹" required></div>
-        <div class="col-12"><button type="submit" class="btn btn-danger btn-sm w-100 fw-bold">Kharch Save Kara</button></div>
+        <div class="col-7">
+          <input type="text" id="eNote" class="form-control form-control-sm" placeholder="तपशील (उदा. ५० लिटर डिझेल)" required>
+        </div>
+        <div class="col-5">
+          <input type="number" id="eAmt" class="form-control form-control-sm" placeholder="खर्च रक्कम ₹" required>
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-danger btn-sm w-100 fw-bold">खर्च सेव्ह करा</button>
+        </div>
       </form>
     </div>
     <div id="expList"></div>
   </div>
 
-  <!-- TAB 3: PARTNERS -->
+  <!-- ==================== टॅब ३: पार्टनर हिशोब ==================== -->
   <div id="tab-partners" style="display:none;">
     <div class="card p-2 mb-3 shadow-sm bg-light">
+      <div class="small text-muted mb-1">पार्टनर्सची नावे सेट करा:</div>
       <div class="row g-2 align-items-center">
-        <div class="col-5"><input type="text" id="p1NameInput" class="form-control form-control-sm" placeholder="Partner 1 Nav"></div>
-        <div class="col-5"><input type="text" id="p2NameInput" class="form-control form-control-sm" placeholder="Partner 2 Nav"></div>
-        <div class="col-2"><button class="btn btn-dark btn-sm w-100" onclick="savePartnerNames()">Set</button></div>
+        <div class="col-5"><input type="text" id="p1NameInput" class="form-control form-control-sm" placeholder="पार्टनर १ नाव"></div>
+        <div class="col-5"><input type="text" id="p2NameInput" class="form-control form-control-sm" placeholder="पार्टनर २ नाव"></div>
+        <div class="col-2"><button class="btn btn-dark btn-sm w-100" onclick="savePartnerNames()">सेट</button></div>
       </div>
     </div>
 
     <div class="card p-3 mb-3 shadow-sm">
-      <h6 class="fw-bold text-primary">1. Partner Paise Vyavahar</h6>
+      <h6 class="fw-bold text-primary">१. पार्टनर पैसे व्यवहार (घेतले / दिले / परत जमा)</h6>
       <form id="partnerTxnForm" class="row g-2">
         <div class="col-4"><input type="date" id="wDate" class="form-control form-control-sm" required></div>
         <div class="col-4"><select id="wPartner" class="form-select form-select-sm"></select></div>
         <div class="col-4">
           <select id="wType" class="form-select form-select-sm">
-            <option value="withdraw">Paise Ghetle / Dile (-)</option>
-            <option value="repay">Partner ne Parat Jama Kele (+)</option>
+            <option value="withdraw">पैसे घेतले / दिले (-)</option>
+            <option value="repay">पार्टनरने परत जमा केले (+)</option>
           </select>
         </div>
-        <div class="col-4"><input type="number" id="wAmt" class="form-control form-control-sm" placeholder="Rakkam ₹" required></div>
-        <div class="col-8"><input type="text" id="wDesc" class="form-control form-control-sm" placeholder="Tapshil" required></div>
-        <div class="col-12"><button type="submit" class="btn btn-warning btn-sm w-100 fw-bold">Vyavahar Save Kara</button></div>
+        <div class="col-4"><input type="number" id="wAmt" class="form-control form-control-sm" placeholder="रक्कम ₹" required></div>
+        <div class="col-8"><input type="text" id="wDesc" class="form-control form-control-sm" placeholder="तपशील (उदा. घरगुती खर्चासाठी घेतले)" required></div>
+        <div class="col-12"><button type="submit" class="btn btn-warning btn-sm w-100 fw-bold">व्यवहार सेव्ह करा</button></div>
       </form>
-      <div id="withdrawList" class="mt-2" style="max-height: 200px; overflow-y: auto;"></div>
+      <div id="withdrawList" class="mt-2" style="max-height: 240px; overflow-y: auto;"></div>
     </div>
 
     <div class="card p-3 mb-3 shadow-sm border-success">
       <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="fw-bold text-success mb-0">2. Monthly 50-50 Hisheb</h6>
+        <h6 class="fw-bold text-success mb-0">२. मासिक ५०-५० हिशोब</h6>
         <input type="month" id="calcMonth" class="form-control form-control-sm w-auto" onchange="renderPartners()">
       </div>
       <div id="monthlyCalcBox"></div>
     </div>
 
     <div class="card p-3 shadow-sm">
-      <h6 class="fw-bold">3. Locked Monthly History</h6>
+      <h6 class="fw-bold">३. लॉक केलेल्या महिन्यांची हिस्ट्री</h6>
       <div id="settlementList"></div>
     </div>
   </div>
 </div>
 
-<!-- MODAL: Add Payment -->
+<!-- ==================== पॉपअप १: जमा पैसे नोंदवा ==================== -->
 <div class="modal fade" id="payModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-      <div class="modal-header py-2"><h6 class="modal-title fw-bold">Jama Paise Nondva</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-header py-2">
+        <h6 class="modal-title fw-bold">जमा पैसे नोंदवा</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
       <div class="modal-body">
         <input type="hidden" id="mTripId">
         <div class="mb-2 small text-muted" id="mTripInfo"></div>
         <div class="row g-2">
-          <div class="col-6"><label class="small">Tarikh</label><input type="date" id="mDate" class="form-control form-control-sm"></div>
-          <div class="col-6"><label class="small">Rakkam (₹)</label><input type="number" id="mAmt" class="form-control form-control-sm"></div>
-          <div class="col-12"><label class="small">Mode</label><select id="mMode" class="form-select form-select-sm"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank">Bank</option></select></div>
-          <div class="col-12"><label class="small">Description</label><input type="text" id="mDesc" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="small">तारीख</label><input type="date" id="mDate" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="small">रक्कम (₹)</label><input type="number" id="mAmt" class="form-control form-control-sm"></div>
+          <div class="col-12">
+            <label class="small">पैसे कसे मिळाले</label>
+            <select id="mMode" class="form-select form-select-sm">
+              <option value="रोख (Cash)">रोख (Cash)</option>
+              <option value="UPI (GPay / PhonePe)">UPI (GPay / PhonePe)</option>
+              <option value="बँक ट्रान्सफर">बँक ट्रान्सफर</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="small">तपशील (Description)</label>
+            <input type="text" id="mDesc" class="form-control form-control-sm" placeholder="उदा. पार्टीकडून रोख मिळाले">
+          </div>
         </div>
       </div>
-      <div class="modal-footer py-1"><button type="button" class="btn btn-success btn-sm w-100" onclick="confirmPayment()">Jama Save Kara</button></div>
+      <div class="modal-footer py-1">
+        <button type="button" class="btn btn-success btn-sm w-100" onclick="confirmPayment()">जमा सेव्ह करा</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== पॉपअप २: खेप एडिट करा ==================== -->
+<div class="modal fade" id="editTripModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header py-2">
+        <h6 class="modal-title fw-bold">खेप माहिती बदला (Edit)</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="etId">
+        <div class="row g-2">
+          <div class="col-6"><label class="small">तारीख</label><input type="date" id="etDate" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="small">पार्टी / साईटचे नाव</label><input type="text" id="etParty" class="form-control form-control-sm"></div>
+          <div class="col-12"><label class="small">कुठून ते कुठे</label><input type="text" id="etRoute" class="form-control form-control-sm"></div>
+          <div class="col-12"><label class="small">ठरलेले भाडे (₹)</label><input type="number" id="etTotal" class="form-control form-control-sm"></div>
+        </div>
+      </div>
+      <div class="modal-footer py-1">
+        <button type="button" class="btn btn-primary btn-sm w-100" onclick="saveEditTrip()">बदल सेव्ह करा</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== पॉपअप ३: खर्च एडिट करा ==================== -->
+<div class="modal fade" id="editExpModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header py-2">
+        <h6 class="modal-title fw-bold">खर्च माहिती बदला (Edit)</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="eeId">
+        <div class="row g-2">
+          <div class="col-6"><label class="small">तारीख</label><input type="date" id="eeDate" class="form-control form-control-sm"></div>
+          <div class="col-6">
+            <label class="small">खर्चाचा प्रकार</label>
+            <select id="eeCat" class="form-select form-select-sm">
+              <option value="डिझेल (Diesel)">डिझेल (Diesel)</option>
+              <option value="ड्रायव्हर पगार / भत्ता">ड्रायव्हर पगार / भत्ता</option>
+              <option value="मेंटेनन्स / दुरुस्ती">मेंटेनन्स / दुरुस्ती</option>
+              <option value="टोल / RTO / इतर">टोल / RTO / इतर</option>
+            </select>
+          </div>
+          <div class="col-12"><label class="small">तपशील</label><input type="text" id="eeNote" class="form-control form-control-sm"></div>
+          <div class="col-12"><label class="small">खर्च रक्कम (₹)</label><input type="number" id="eeAmt" class="form-control form-control-sm"></div>
+        </div>
+      </div>
+      <div class="modal-footer py-1">
+        <button type="button" class="btn btn-danger btn-sm w-100" onclick="saveEditExp()">बदल सेव्ह करा</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== पॉपअप ४: पार्टनर व्यवहार एडिट करा ==================== -->
+<div class="modal fade" id="editPartnerModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header py-2">
+        <h6 class="modal-title fw-bold">पार्टनर व्यवहार बदला (Edit)</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="epId">
+        <div class="row g-2">
+          <div class="col-6"><label class="small">तारीख</label><input type="date" id="epDate" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="small">पार्टनर</label><select id="epPartner" class="form-select form-select-sm"></select></div>
+          <div class="col-6">
+            <label class="small">प्रकार</label>
+            <select id="epType" class="form-select form-select-sm">
+              <option value="withdraw">पैसे घेतले / दिले (-)</option>
+              <option value="repay">पार्टनरने परत जमा केले (+)</option>
+            </select>
+          </div>
+          <div class="col-6"><label class="small">रक्कम (₹)</label><input type="number" id="epAmt" class="form-control form-control-sm"></div>
+          <div class="col-12"><label class="small">तपशील</label><input type="text" id="epDesc" class="form-control form-control-sm"></div>
+        </div>
+      </div>
+      <div class="modal-footer py-1">
+        <button type="button" class="btn btn-warning btn-sm w-100 fw-bold" onclick="saveEditPartnerTxn()">बदल सेव्ह करा</button>
+      </div>
     </div>
   </div>
 </div>
@@ -171,17 +339,17 @@
   import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
-  // ⬇️ 1. TUMCHA FIREBASE CONFIG PASTE KARA ⬇️
+  // ⬇️ १. तुमचा FIREBASE CONFIG इथे पेस्ट करा ⬇️
   const firebaseConfig = {
     apiKey: "AIzaSyA97HKzYPwhsH3v-4MnHtChuRS1Mih7wj8",
     authDomain: "bajrang-empire-467f6.firebaseapp.com",
     projectId: "bajrang-empire-467f6",
-    storageBucket: "bajrang-empire-467f6.appspot.com",
+    storageBucket: "bajrang-empire-467f6.firebasestorage.app",
     messagingSenderId: "981317825345",
     appId: "1:981317825345:web:b2a8736edf2698cba4a7c0"
   };
 
-  // ⬇️ 2. FAKT DOGHANCHE ALLOWED GMAIL IDs ITHE TAKA (SMALL LETTERS MADHE) ⬇️
+  // ⬇️ २. फक्त दोघांचे ALLOWED GMAIL IDs इथे टाका (स्मॉल लेटर्स मध्ये) ⬇️
   const ALLOWED_EMAILS = [
     "runalijadhav007007@gmail.com",
     "viveksangavkar1918@gmail.com"
@@ -199,47 +367,47 @@
     expenses: [],
     partnerTxns: [],
     settlements: [],
-    partners: { p1: 'Partner 1', p2: 'Partner 2' }
+    partners: { p1: 'पार्टनर १', p2: 'पार्टनर २' }
   };
 
   const today = new Date().toISOString().split('T')[0];
   ['tDate', 'eDate', 'wDate'].forEach(id => document.getElementById(id).value = today);
   document.getElementById('calcMonth').value = today.slice(0, 7);
-  let payModalObj = new bootstrap.Modal(document.getElementById('payModal'));
+  document.getElementById('reportMonth').value = today.slice(0, 7);
 
-  // Login & Logout Handlers
+  let payModalObj = new bootstrap.Modal(document.getElementById('payModal'));
+  let editTripModalObj = new bootstrap.Modal(document.getElementById('editTripModal'));
+  let editExpModalObj = new bootstrap.Modal(document.getElementById('editExpModal'));
+  let editPartnerModalObj = new bootstrap.Modal(document.getElementById('editPartnerModal'));
+
   document.getElementById('googleLoginBtn').onclick = async () => {
     document.getElementById('authError').innerText = '';
     try {
       await signInWithPopup(auth, provider);
     } catch (err) {
-      document.getElementById('authError').innerText = 'Login Error: ' + err.message;
+      document.getElementById('authError').innerText = 'लॉगिन त्रुटी: ' + err.message;
     }
   };
 
   document.getElementById('logoutBtn').onclick = () => signOut(auth);
 
-  // Auth State Check
   onAuthStateChanged(auth, async (user) => {
     if (user) {
       const email = (user.email || '').toLowerCase();
       if (!ALLOWED_EMAILS.includes(email)) {
         await signOut(auth);
-        document.getElementById('authError').innerText = `Access Denied! (${email}) la permission nahi.`;
+        document.getElementById('authError').innerText = `प्रवेश नाकारला! (${email}) ला परवानगी नाही.`;
         return;
       }
 
-      // Authorized User
       document.getElementById('loginView').style.display = 'none';
       document.getElementById('appView').style.display = 'block';
       document.getElementById('userEmailDisplay').innerText = email;
-      
 
-      // Start Live Firestore Sync
       unsubscribeSnapshot = onSnapshot(stateDocRef, (snapshot) => {
         const badge = document.getElementById('syncStatus');
         badge.className = 'badge bg-success';
-        badge.innerText = '● Live Synced';
+        badge.innerText = '● लाईव्ह सिंक';
         if (snapshot.exists()) {
           state = { ...state, ...snapshot.data() };
           document.getElementById('p1NameInput').value = state.partners.p1;
@@ -248,7 +416,7 @@
         renderAll();
       }, (err) => {
         document.getElementById('syncStatus').className = 'badge bg-danger';
-        document.getElementById('syncStatus').innerText = 'Permission / Sync Error';
+        document.getElementById('syncStatus').innerText = 'सिंक त्रुटी';
         console.error(err);
       });
     } else {
@@ -259,7 +427,7 @@
   });
 
   async function saveCloud() {
-    document.getElementById('syncStatus').innerText = 'Saving...';
+    document.getElementById('syncStatus').innerText = 'सेव्ह होत आहे...';
     await setDoc(stateDocRef, state);
   }
 
@@ -272,15 +440,16 @@
   };
 
   window.savePartnerNames = async () => {
-    state.partners.p1 = document.getElementById('p1NameInput').value.trim() || 'Partner 1';
-    state.partners.p2 = document.getElementById('p2NameInput').value.trim() || 'Partner 2';
+    state.partners.p1 = document.getElementById('p1NameInput').value.trim() || 'पार्टनर १';
+    state.partners.p2 = document.getElementById('p2NameInput').value.trim() || 'पार्टनर २';
     await saveCloud();
   };
 
+  // ==================== खेप: ADD / EDIT / DELETE ====================
   document.getElementById('tripForm').onsubmit = async (e) => {
     e.preventDefault();
     const initPaid = Number(tPaid.value);
-    const payments = initPaid > 0 ? [{ date: tDate.value, amt: initPaid, mode: tMode.value, desc: tDesc.value.trim() || 'Advance jama' }] : [];
+    const payments = initPaid > 0 ? [{ date: tDate.value, amt: initPaid, mode: tMode.value, desc: tDesc.value.trim() || 'सुरुवातीचा जमा (ॲडव्हान्स)' }] : [];
     state.trips.unshift({ id: Date.now(), date: tDate.value, party: tParty.value, route: tRoute.value, total: Number(tTotal.value), payments });
     e.target.reset();
     document.getElementById('tDate').value = today;
@@ -288,11 +457,40 @@
     await saveCloud();
   };
 
+  window.openEditTrip = (id) => {
+    const t = state.trips.find(item => item.id === id);
+    if (!t) return;
+    document.getElementById('etId').value = t.id;
+    document.getElementById('etDate').value = t.date;
+    document.getElementById('etParty').value = t.party;
+    document.getElementById('etRoute').value = t.route;
+    document.getElementById('etTotal').value = t.total;
+    editTripModalObj.show();
+  };
+
+  window.saveEditTrip = async () => {
+    const id = Number(document.getElementById('etId').value);
+    const t = state.trips.find(item => item.id === id);
+    if (!t) return;
+    t.date = document.getElementById('etDate').value;
+    t.party = document.getElementById('etParty').value.trim();
+    t.route = document.getElementById('etRoute').value.trim();
+    t.total = Number(document.getElementById('etTotal').value);
+    editTripModalObj.hide();
+    await saveCloud();
+  };
+
+  window.deleteTrip = async (id) => {
+    if (!confirm('ही खेप कायमची डिलीट करायची का?')) return;
+    state.trips = state.trips.filter(t => t.id !== id);
+    await saveCloud();
+  };
+
   window.openPayModal = (id) => {
     const trip = state.trips.find(t => t.id === id);
     const pending = trip.total - trip.payments.reduce((s, p) => s + p.amt, 0);
     document.getElementById('mTripId').value = id;
-    document.getElementById('mTripInfo').innerText = `${trip.party} (${trip.route}) | Baki: ₹${pending}`;
+    document.getElementById('mTripInfo').innerText = `${trip.party} (${trip.route}) | येणे बाकी: ₹${pending}`;
     document.getElementById('mDate').value = today;
     document.getElementById('mAmt').value = pending;
     document.getElementById('mDesc').value = '';
@@ -304,11 +502,20 @@
     const amt = Number(document.getElementById('mAmt').value);
     if (!amt || amt <= 0) return;
     const trip = state.trips.find(t => t.id === id);
-    trip.payments.push({ date: document.getElementById('mDate').value, amt, mode: document.getElementById('mMode').value, desc: document.getElementById('mDesc').value.trim() || 'Hapta jama' });
+    trip.payments.push({ date: document.getElementById('mDate').value, amt, mode: document.getElementById('mMode').value, desc: document.getElementById('mDesc').value.trim() || 'हप्ता जमा' });
     payModalObj.hide();
     await saveCloud();
   };
 
+  window.deletePaymentItem = async (tripId, payIdx) => {
+    if (!confirm('हा जमा पैसे व्यवहार डिलीट करायचा का?')) return;
+    const trip = state.trips.find(t => t.id === tripId);
+    if (!trip) return;
+    trip.payments.splice(payIdx, 1);
+    await saveCloud();
+  };
+
+  // ==================== खर्च: ADD / EDIT / DELETE ====================
   document.getElementById('expForm').onsubmit = async (e) => {
     e.preventDefault();
     state.expenses.unshift({ id: Date.now(), date: eDate.value, cat: eCat.value, note: eNote.value, amt: Number(eAmt.value) });
@@ -317,11 +524,73 @@
     await saveCloud();
   };
 
+  window.openEditExp = (id) => {
+    const x = state.expenses.find(item => item.id === id);
+    if (!x) return;
+    document.getElementById('eeId').value = x.id;
+    document.getElementById('eeDate').value = x.date;
+    document.getElementById('eeCat').value = x.cat;
+    document.getElementById('eeNote').value = x.note;
+    document.getElementById('eeAmt').value = x.amt;
+    editExpModalObj.show();
+  };
+
+  window.saveEditExp = async () => {
+    const id = Number(document.getElementById('eeId').value);
+    const x = state.expenses.find(item => item.id === id);
+    if (!x) return;
+    x.date = document.getElementById('eeDate').value;
+    x.cat = document.getElementById('eeCat').value;
+    x.note = document.getElementById('eeNote').value.trim();
+    x.amt = Number(document.getElementById('eeAmt').value);
+    editExpModalObj.hide();
+    await saveCloud();
+  };
+
+  window.deleteExp = async (id) => {
+    if (!confirm('हा खर्च डिलीट करायचा का?')) return;
+    state.expenses = state.expenses.filter(x => x.id !== id);
+    await saveCloud();
+  };
+
+  // ==================== पार्टनर व्यवहार: ADD / EDIT / DELETE ====================
   document.getElementById('partnerTxnForm').onsubmit = async (e) => {
     e.preventDefault();
     state.partnerTxns.unshift({ id: Date.now(), date: wDate.value, partnerKey: wPartner.value, type: wType.value, amt: Number(wAmt.value), desc: wDesc.value, isAuto: false });
     e.target.reset();
     document.getElementById('wDate').value = today;
+    await saveCloud();
+  };
+
+  window.openEditPartnerTxn = (id) => {
+    const w = state.partnerTxns.find(item => item.id === id);
+    if (!w) return;
+    document.getElementById('epPartner').innerHTML = `<option value="p1">${state.partners.p1}</option><option value="p2">${state.partners.p2}</option>`;
+    document.getElementById('epId').value = w.id;
+    document.getElementById('epDate').value = w.date;
+    document.getElementById('epPartner').value = w.partnerKey;
+    document.getElementById('epType').value = w.type === 'carry_credit' ? 'repay' : w.type;
+    document.getElementById('epAmt').value = w.amt;
+    document.getElementById('epDesc').value = w.desc;
+    editPartnerModalObj.show();
+  };
+
+  window.saveEditPartnerTxn = async () => {
+    const id = Number(document.getElementById('epId').value);
+    const w = state.partnerTxns.find(item => item.id === id);
+    if (!w) return;
+    w.date = document.getElementById('epDate').value;
+    w.partnerKey = document.getElementById('epPartner').value;
+    w.type = document.getElementById('epType').value;
+    w.amt = Number(document.getElementById('epAmt').value);
+    w.desc = document.getElementById('epDesc').value.trim();
+    editPartnerModalObj.hide();
+    await saveCloud();
+  };
+
+  window.deletePartnerTxn = async (id) => {
+    if (!confirm('हा पार्टनर व्यवहार डिलीट करायचा का?')) return;
+    state.partnerTxns = state.partnerTxns.filter(w => w.id !== id);
     await saveCloud();
   };
 
@@ -345,15 +614,130 @@
           partnerKey: key,
           type: net < 0 ? 'withdraw' : 'carry_credit',
           amt: Math.abs(net),
-          desc: net < 0 ? `Auto Carry-Forward: ${month} madhil jast ghetlele paise baki` : `Auto Carry-Forward: ${month} cha baki profit hissa`,
+          desc: net < 0 ? `ऑटो कॅरी-फॉरवर्ड: ${month} मधील जास्त घेतलेले पैसे बाकी` : `ऑटो कॅरी-फॉरवर्ड: ${month} चा बाकी नफा हिस्सा`,
           isAuto: true
         });
-        logs.push(`${state.partners[key]}: ${net < 0 ? 'Ghene Baki ₹' + Math.abs(net) : 'Dene Baki ₹' + net} -> ${nextMonth}`);
+        logs.push(`${state.partners[key]}: ${net < 0 ? 'येणे बाकी ₹' + Math.abs(net) : 'देणे बाकी ₹' + net} -> ${nextMonth}`);
       }
     });
 
-    state.settlements.unshift({ id: Date.now(), month, nextMonth, p1Net, p2Net, lockedAt: today, autoNote: logs.join(' | ') || 'Hisheb clear' });
+    state.settlements.unshift({ id: Date.now(), month, nextMonth, p1Net, p2Net, lockedAt: today, autoNote: logs.join(' | ') || 'हिशोब पूर्ण क्लिअर' });
     await saveCloud();
+  };
+
+  // ==================== EXCEL (CSV) EXPORT ====================
+  window.exportToExcel = () => {
+    const m = document.getElementById('reportMonth').value;
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    let rows = [];
+
+    rows.push([`डम्पर पार्टनरशिप मासिक रिपोर्ट (${m})`]);
+    rows.push([]);
+    rows.push(['१. खेप आणि जमा तपशील']);
+    rows.push(['तारीख', 'पार्टी / साईट', 'कुठून ते कुठे', 'ठरलेले भाडे (₹)', 'एकूण जमा (₹)', 'येणे बाकी (₹)', 'जमा हिस्ट्री तपशील']);
+
+    state.trips.filter(t => t.date.startsWith(m)).forEach(t => {
+      const paid = t.payments.reduce((s, p) => s + p.amt, 0);
+      const hist = t.payments.map(p => `${p.date}: ₹${p.amt} (${p.mode} - ${p.desc})`).join(' | ');
+      rows.push([t.date, t.party, t.route, t.total, paid, t.total - paid, hist]);
+    });
+
+    rows.push([]);
+    rows.push(['२. खर्च आणि ड्रायव्हर पगार तपशील']);
+    rows.push(['तारीख', 'खर्चाचा प्रकार', 'तपशील', 'रक्कम (₹)']);
+    state.expenses.filter(e => e.date.startsWith(m)).forEach(e => {
+      rows.push([e.date, e.cat, e.note, e.amt]);
+    });
+
+    rows.push([]);
+    rows.push(['३. पार्टनर पैसे व्यवहार']);
+    rows.push(['तारीख', 'पार्टनर नाव', 'व्यवहार प्रकार', 'रक्कम (₹)', 'तपशील']);
+    state.partnerTxns.filter(w => w.date.startsWith(m)).forEach(w => {
+      const typeLabel = w.type === 'withdraw' ? 'घेतले / दिले (-)' : 'जमा / कॅरी-फॉरवर्ड (+)';
+      rows.push([w.date, state.partners[w.partnerKey], typeLabel, w.amt, w.desc]);
+    });
+
+    const csvContent = '\uFEFF' + rows.map(r => r.map(esc).join(',')).join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `Dumper_Hisheb_${m}.csv`;
+    link.click();
+  };
+
+  // ==================== PDF / PRINT EXPORT ====================
+  window.exportToPDF = () => {
+    const m = document.getElementById('reportMonth').value;
+    const mTrips = state.trips.filter(t => t.date.startsWith(m));
+    const mExps = state.expenses.filter(e => e.date.startsWith(m));
+    const mTxns = state.partnerTxns.filter(w => w.date.startsWith(m));
+
+    let billed = 0, received = 0, expSum = 0;
+    mTrips.forEach(t => {
+      billed += t.total;
+      received += t.payments.reduce((s, p) => s + p.amt, 0);
+    });
+    mExps.forEach(e => expSum += e.amt);
+
+    const win = window.open('', '_blank');
+    win.document.write(`
+      <html lang="mr">
+      <head>
+        <meta charset="UTF-8">
+        <title>डम्पर मासिक रिपोर्ट - ${m}</title>
+        <style>
+          body { font-family: system-ui, sans-serif; padding: 20px; color: #222; font-size: 13px; }
+          h2, h3 { margin: 0 0 8px 0; }
+          .summary { display: flex; gap: 15px; margin: 12px 0 20px; border: 1px solid #ccc; padding: 10px; background: #f9f9f9; }
+          .summary div { flex: 1; }
+          table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+          th, td { border: 1px solid #999; padding: 6px 8px; text-align: left; }
+          th { background: #eee; }
+          @media print { button { display: none; } }
+        </style>
+      </head>
+      <body>
+        <button onclick="window.print()" style="padding:8px 16px; font-weight:bold; margin-bottom:12px; cursor:pointer;">🖨️ PDF सेव्ह / प्रिंट करा</button>
+        <h2>🚛 डम्पर पार्टनरशिप मासिक हिशोब रिपोर्ट (${m})</h2>
+        <div class="summary">
+          <div><small>एकूण ठरलेले भाडे</small><br><b>₹${billed}</b></div>
+          <div><small>प्रत्यक्ष जमा</small><br><b>₹${received}</b></div>
+          <div><small>पार्टी येणे बाकी</small><br><b>₹${billed - received}</b></div>
+          <div><small>एकूण खर्च</small><br><b>₹${expSum}</b></div>
+          <div><small>निव्वळ नफा</small><br><b>₹${received - expSum}</b></div>
+        </div>
+
+        <h3>१. खेप आणि जमा तपशील</h3>
+        <table>
+          <thead><tr><th>तारीख</th><th>पार्टी</th><th>मार्ग</th><th>ठरलेले ₹</th><th>जमा ₹</th><th>बाकी ₹</th><th>जमा तपशील</th></tr></thead>
+          <tbody>
+            ${mTrips.length ? mTrips.map(t => {
+              const pSum = t.payments.reduce((s, p) => s + p.amt, 0);
+              const pList = t.payments.map(p => `${p.date}: ₹${p.amt} (${p.desc})`).join('<br>');
+              return `<tr><td>${t.date}</td><td>${t.party}</td><td>${t.route}</td><td>₹${t.total}</td><td>₹${pSum}</td><td>₹${t.total - pSum}</td><td>${pList || '-'}</td></tr>`;
+            }).join('') : '<tr><td colspan="7">या महिन्यात खेपा नाहीत.</td></tr>'}
+          </tbody>
+        </table>
+
+        <h3>२. खर्च आणि ड्रायव्हर पगार तपशील</h3>
+        <table>
+          <thead><tr><th>तारीख</th><th>प्रकार</th><th>तपशील</th><th>रक्कम ₹</th></tr></thead>
+          <tbody>
+            ${mExps.length ? mExps.map(e => `<tr><td>${e.date}</td><td>${e.cat}</td><td>${e.note}</td><td>₹${e.amt}</td></tr>`).join('') : '<tr><td colspan="4">या महिन्यात खर्च नाही.</td></tr>'}
+          </tbody>
+        </table>
+
+        <h3>३. पार्टनर पैसे व्यवहार</h3>
+        <table>
+          <thead><tr><th>तारीख</th><th>पार्टनर</th><th>प्रकार</th><th>रक्कम ₹</th><th>तपशील</th></tr></thead>
+          <tbody>
+            ${mTxns.length ? mTxns.map(w => `<tr><td>${w.date}</td><td>${state.partners[w.partnerKey]}</td><td>${w.type === 'withdraw' ? 'घेतले / दिले (-)' : 'जमा / कॅरी-फॉरवर्ड (+)'}</td><td>₹${w.amt}</td><td>${w.desc}</td></tr>`).join('') : '<tr><td colspan="5">या महिन्यात व्यवहार नाहीत.</td></tr>'}
+          </tbody>
+        </table>
+      </body>
+      </html>
+    `);
+    win.document.close();
   };
 
   function renderAll() {
@@ -362,13 +746,52 @@
       const paidSum = t.payments.reduce((s, p) => s + p.amt, 0);
       billed += t.total; received += paidSum;
       const pend = t.total - paidSum;
-      const payHtml = t.payments.length ? `<div class="history-box small"><div class="fw-bold text-success mb-1">Jama History:</div>${t.payments.map(p => `<div>• <b>${p.date}</b>: ₹${p.amt} (${p.mode}) - <i>${p.desc}</i></div>`).join('')}</div>` : '';
-      return `<div class="card p-2 mb-2 shadow-sm"><div class="d-flex justify-content-between"><strong>${t.party} <small class="text-muted">(${t.date})</small></strong><span class="badge ${pend > 0 ? 'bg-warning text-dark' : 'bg-success'}">${pend > 0 ? 'Baki: ₹' + pend : 'Paid'}</span></div><div class="small text-muted">${t.route}</div><div class="d-flex justify-content-between align-items-center mt-1"><span>Tharlele: <b>₹${t.total}</b> | Jama: <b class="text-success">₹${paidSum}</b></span>${pend > 0 ? `<button class="btn btn-sm btn-outline-primary py-0" onclick="openPayModal(${t.id})">+ Jama Kara</button>` : ''}</div>${payHtml}</div>`;
+      const payHtml = t.payments.length
+        ? `<div class="history-box small">
+            <div class="fw-bold text-success mb-1">जमा हिस्ट्री:</div>
+            ${t.payments.map((p, idx) => `
+              <div class="d-flex justify-content-between align-items-center py-0">
+                <span>• <b>${p.date}</b>: ₹${p.amt} (${p.mode}) - <i>${p.desc}</i></span>
+                <button class="btn btn-link text-danger p-0 ms-2 text-decoration-none fw-bold" title="डिलीट करा" onclick="deletePaymentItem(${t.id}, ${idx})">×</button>
+              </div>`).join('')}
+           </div>`
+        : '';
+
+      return `<div class="card p-2 mb-2 shadow-sm">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <strong>${t.party} <small class="text-muted">(${t.date})</small></strong>
+            <span class="badge ms-1 ${pend > 0 ? 'bg-warning text-dark' : 'bg-success'}">${pend > 0 ? 'बाकी: ₹' + pend : 'पूर्ण जमा'}</span>
+          </div>
+          <div class="d-flex gap-1">
+            <button class="btn btn-outline-secondary btn-icon" title="बदला" onclick="openEditTrip(${t.id})">✏️</button>
+            <button class="btn btn-outline-danger btn-icon" title="डिलीट" onclick="deleteTrip(${t.id})">🗑️</button>
+          </div>
+        </div>
+        <div class="small text-muted">${t.route}</div>
+        <div class="d-flex justify-content-between align-items-center mt-1">
+          <span>ठरलेले: <b>₹${t.total}</b> | जमा: <b class="text-success">₹${paidSum}</b></span>
+          ${pend > 0 ? `<button class="btn btn-sm btn-outline-primary py-0" onclick="openPayModal(${t.id})">+ जमा करा</button>` : ''}
+        </div>
+        ${payHtml}
+      </div>`;
     }).join('');
 
     expList.innerHTML = state.expenses.map(x => {
       expTotal += x.amt;
-      return `<div class="card p-2 mb-2 shadow-sm"><div class="d-flex justify-content-between"><strong>${x.cat} <small class="text-muted">(${x.date})</small></strong><strong class="text-danger">- ₹${x.amt}</strong></div><div class="small text-muted">${x.note}</div></div>`;
+      return `<div class="card p-2 mb-2 shadow-sm">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <strong>${x.cat} <small class="text-muted">(${x.date})</small></strong>
+            <div class="small text-muted">${x.note}</div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <strong class="text-danger">- ₹${x.amt}</strong>
+            <button class="btn btn-outline-secondary btn-icon" title="बदला" onclick="openEditExp(${x.id})">✏️</button>
+            <button class="btn btn-outline-danger btn-icon" title="डिलीट" onclick="deleteExp(${x.id})">🗑️</button>
+          </div>
+        </div>
+      </div>`;
     }).join('');
 
     totBilled.innerText = '₹' + billed;
@@ -382,10 +805,18 @@
     wPartner.innerHTML = `<option value="p1">${state.partners.p1}</option><option value="p2">${state.partners.p2}</option>`;
     withdrawList.innerHTML = state.partnerTxns.map(w => {
       const pName = state.partners[w.partnerKey];
-      const badge = w.isAuto ? `<span class="auto-badge ms-1">Auto Carry-Forward</span>` : (w.type === 'repay' ? `<span class="repay-badge ms-1">Parat Jama</span>` : '');
+      const badge = w.isAuto ? `<span class="auto-badge ms-1">ऑटो कॅरी-फॉरवर्ड</span>` : (w.type === 'repay' ? `<span class="repay-badge ms-1">परत जमा</span>` : '');
       const sign = w.type === 'withdraw' ? '-' : '+';
       const cls = w.type === 'withdraw' ? 'text-danger' : 'text-success';
-      return `<div class="border-bottom py-1 small d-flex justify-content-between align-items-center"><div><b>${pName}</b> (${w.date}) - ${w.desc} ${badge}</div><span class="${cls} fw-bold">${sign}₹${w.amt}</span></div>`;
+      const editBtn = !w.isAuto ? `<button class="btn btn-outline-secondary btn-icon" title="बदला" onclick="openEditPartnerTxn(${w.id})">✏️</button>` : '';
+      return `<div class="border-bottom py-1 small d-flex justify-content-between align-items-center gap-2">
+        <div><b>${pName}</b> (${w.date}) - ${w.desc} ${badge}</div>
+        <div class="d-flex align-items-center gap-1 flex-shrink-0">
+          <span class="${cls} fw-bold me-1">${sign}₹${w.amt}</span>
+          ${editBtn}
+          <button class="btn btn-outline-danger btn-icon" title="डिलीट" onclick="deletePartnerTxn(${w.id})">🗑️</button>
+        </div>
+      </div>`;
     }).join('');
 
     const selMonth = document.getElementById('calcMonth').value;
@@ -404,20 +835,25 @@
     const locked = state.settlements.find(s => s.month === selMonth);
 
     monthlyCalcBox.innerHTML = `
-      <div class="small mb-2">Jama: <b>₹${mRec}</b> | Kharch: <b class="text-danger">₹${mExp}</b> | Net Profit: <b class="text-success">₹${mRec - mExp}</b> (50%: <b>₹${half}</b>)</div>
+      <div class="small mb-2">महिन्यात जमा: <b>₹${mRec}</b> | खर्च: <b class="text-danger">₹${mExp}</b> | निव्वळ नफा: <b class="text-success">₹${mRec - mExp}</b> (प्रत्येकी ५०%: <b>₹${half}</b>)</div>
       <table class="table table-sm table-bordered small mb-2">
-        <thead class="table-light"><tr><th>Partner</th><th>50% Hissa</th><th>Adjustment</th><th>Final Hisheb</th></tr></thead>
+        <thead class="table-light"><tr><th>पार्टनर</th><th>५०% हिस्सा</th><th>समायोजन (+/-)</th><th>अंतिम हिशोब</th></tr></thead>
         <tbody>
-          <tr><td><b>${state.partners.p1}</b></td><td>₹${half}</td><td>${p1Adj >= 0 ? '+₹' + p1Adj : '-₹' + Math.abs(p1Adj)}</td><td class="fw-bold ${p1Net >= 0 ? 'text-success' : 'text-danger'}">${p1Net >= 0 ? 'Dene: ₹' + p1Net : 'Ghene Baki: ₹' + Math.abs(p1Net)}</td></tr>
-          <tr><td><b>${state.partners.p2}</b></td><td>₹${half}</td><td>${p2Adj >= 0 ? '+₹' + p2Adj : '-₹' + Math.abs(p2Adj)}</td><td class="fw-bold ${p2Net >= 0 ? 'text-success' : 'text-danger'}">${p2Net >= 0 ? 'Dene: ₹' + p2Net : 'Ghene Baki: ₹' + Math.abs(p2Net)}</td></tr>
+          <tr><td><b>${state.partners.p1}</b></td><td>₹${half}</td><td>${p1Adj >= 0 ? '+₹' + p1Adj : '-₹' + Math.abs(p1Adj)}</td><td class="fw-bold ${p1Net >= 0 ? 'text-success' : 'text-danger'}">${p1Net >= 0 ? 'देणे: ₹' + p1Net : 'येणे बाकी: ₹' + Math.abs(p1Net)}</td></tr>
+          <tr><td><b>${state.partners.p2}</b></td><td>₹${half}</td><td>${p2Adj >= 0 ? '+₹' + p2Adj : '-₹' + Math.abs(p2Adj)}</td><td class="fw-bold ${p2Net >= 0 ? 'text-success' : 'text-danger'}">${p2Net >= 0 ? 'देणे: ₹' + p2Net : 'येणे बाकी: ₹' + Math.abs(p2Net)}</td></tr>
         </tbody>
       </table>
       <button class="btn ${locked ? 'btn-secondary' : 'btn-success'} btn-sm w-100" ${locked ? 'disabled' : ''} onclick="saveMonthlySettlement('${selMonth}', ${p1Net}, ${p2Net})">
-        ${locked ? `🔒 ${selMonth} Lock Zala Ahe` : `${selMonth} Lock Kara & Baki Pudhe Transfer Kara`}
+        ${locked ? `🔒 ${selMonth} महिना लॉक झाला आहे` : `${selMonth} लॉक करा आणि बाकी पुढे ट्रान्सफर करा`}
       </button>`;
 
-    settlementList.innerHTML = state.settlements.map(s => `<div class="card p-2 mb-2 bg-light small"><div class="fw-bold">🔒 ${s.month} (Locked: ${s.lockedAt})</div><div>${state.partners.p1}: <b>₹${s.p1Net}</b> | ${state.partners.p2}: <b>₹${s.p2Net}</b></div><div class="text-muted" style="font-size:12px;">${s.autoNote}</div></div>`).join('');
+    settlementList.innerHTML = state.settlements.length === 0
+      ? '<div class="small text-muted">अजून एकाही महिन्याचा हिशोब लॉक केलेला नाही.</div>'
+      : state.settlements.map(s => `<div class="card p-2 mb-2 bg-light small"><div class="fw-bold">🔒 महिना: ${s.month} (लॉक तारीख: ${s.lockedAt})</div><div>${state.partners.p1}: <b>₹${s.p1Net}</b> | ${state.partners.p2}: <b>₹${s.p2Net}</b></div><div class="text-muted" style="font-size:12px;">${s.autoNote}</div></div>`).join('');
   };
+</script>
+</body>
+</html>
 </script>
 </body>
 </html>
