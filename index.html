@@ -19,7 +19,7 @@
 <body>
 
 <!-- ==================== LOGIN SCREEN ==================== -->
-<div id="loginView" class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">
+<div id="loginView" class="container justify-content-center align-items-center" style="min-height: 100vh; display: flex;">
   <div class="card p-4 shadow-sm text-center" style="max-width: 380px; width: 100%;">
     <h4 class="fw-bold mb-2">🚛 Dumper Hisheb</h4>
     <p class="text-muted small mb-3">Fakt authorized partners sathi. Pudhe janyasathi tumchya Gmail ne sign in kara.</p>
@@ -233,6 +233,7 @@
       document.getElementById('loginView').style.display = 'none';
       document.getElementById('appView').style.display = 'block';
       document.getElementById('userEmailDisplay').innerText = email;
+      
 
       // Start Live Firestore Sync
       unsubscribeSnapshot = onSnapshot(stateDocRef, (snapshot) => {
