@@ -1071,64 +1071,349 @@
     link.click();
   };
 
+  // window.exportMonthPDF = () => {
+  //   const m = getActiveMonth();
+  //   const mTrips = state.trips.filter(t => t.date.startsWith(m));
+  //   const mExps = state.expenses.filter(e => e.date.startsWith(m));
+  //   const mTxns = state.partnerTxns.filter(w => w.date.startsWith(m));
+
+  //   let billed = 0, received = 0, pending = 0, expSum = 0;
+  //   mTrips.forEach(t => {
+  //     billed += t.total;
+  //     pending += (t.total - t.payments.reduce((s, p) => s + p.amt, 0));
+  //   });
+  //   state.trips.forEach(t => t.payments.forEach(p => { if (p.date.startsWith(m)) received += p.amt; }));
+  //   mExps.forEach(e => expSum += e.amt);
+
+  //   const win = window.open('', '_blank');
+  //   win.document.write(`
+  //     <html lang="mr">
+  //     <head>
+  //       <meta charset="UTF-8">
+  //       <title>डम्पर मासिक रिपोर्ट - ${m}</title>
+  //       <style>
+  //         body { font-family: system-ui, sans-serif; padding: 20px; color: #222; font-size: 13px; }
+  //         .summary { display: flex; gap: 12px; margin: 12px 0 20px; border: 1px solid #ccc; padding: 10px; background: #f9f9f9; }
+  //         .summary div { flex: 1; }
+  //         table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+  //         th, td { border: 1px solid #999; padding: 6px 8px; text-align: left; }
+  //         th { background: #eee; }
+  //         @media print { button { display: none; } }
+  //       </style>
+  //     </head>
+  //     <body>
+  //       <button onclick="window.print()" style="padding:8px 16px; font-weight:bold; margin-bottom:12px;">🖨️ PDF सेव्ह / प्रिंट करा</button>
+  //       <h2>🚛 डम्पर पार्टनरशिप मासिक रिपोर्ट — ${formatMonthLabel(m)} (${m})</h2>
+  //       <div class="summary">
+  //         <div><small>खेपा / ठरलेले भाडे</small><br><b>${mTrips.length} / ₹${billed}</b></div>
+  //         <div><small>या महिन्यात जमा</small><br><b>₹${received}</b></div>
+  //         <div><small>येणे बाकी</small><br><b>₹${pending}</b></div>
+  //         <div><small>एकूण खर्च</small><br><b>₹${expSum}</b></div>
+  //         <div><small>निव्वळ नफा</small><br><b>₹${received - expSum}</b></div>
+  //       </div>
+  //       <h3>१. खेप आणि जमा (${formatMonthLabel(m)})</h3>
+  //       <table>
+  //         <thead><tr><th>तारीख</th><th>गाडी</th><th>पार्टी</th><th>मार्ग</th><th>ठरलेले</th><th>जमा</th><th>बाकी</th></tr></thead>
+  //         <tbody>${mTrips.map(t => {
+  //           const pSum = t.payments.reduce((s, p) => s + p.amt, 0);
+  //           return `<tr><td>${t.date}</td><td>${t.veh || '-'}</td><td>${t.party}</td><td>${t.route}</td><td>₹${t.total}</td><td>₹${pSum}</td><td>₹${t.total - pSum}</td></tr>`;
+  //         }).join('') || '<tr><td colspan="7">नोंद नाही.</td></tr>'}</tbody>
+  //       </table>
+  //       <h3>२. खर्च (${formatMonthLabel(m)})</h3>
+  //       <table>
+  //         <thead><tr><th>तारीख</th><th>गाडी</th><th>प्रकार</th><th>तपशील</th><th>रक्कम</th></tr></thead>
+  //         <tbody>${mExps.map(e => `<tr><td>${e.date}</td><td>${e.veh || '-'}</td><td>${e.cat}</td><td>${e.note}</td><td>₹${e.amt}</td></tr>`).join('') || '<tr><td colspan="5">नोंद नाही.</td></tr>'}</tbody>
+  //       </table>
+  //       <h3>३. पार्टनर व्यवहार (${formatMonthLabel(m)})</h3>
+  //       <table>
+  //         <thead><tr><th>तारीख</th><th>पार्टनर</th><th>प्रकार</th><th>रक्कम</th><th>तपशील</th></tr></thead>
+  //         <tbody>${mTxns.map(w => `<tr><td>${w.date}</td><td>${state.partners[w.partnerKey]}</td><td>${w.type === 'withdraw' ? 'घेतले (-)' : 'जमा (+)'}</td><td>₹${w.amt}</td><td>${w.desc}</td></tr>`).join('') || '<tr><td colspan="5">नोंद नाही.</td></tr>'}</tbody>
+  //       </table>
+  //     </body>
+  //     </html>
+  //   `);
+  //   win.document.close();
+  // };
+
+  // ==================== COMPLETE A-TO-Z MONTHLY PDF REPORT ====================
   window.exportMonthPDF = () => {
     const m = getActiveMonth();
+    const mLabel = formatMonthLabel(m);
+
+    // 1. Month-wise Data Filter
     const mTrips = state.trips.filter(t => t.date.startsWith(m));
     const mExps = state.expenses.filter(e => e.date.startsWith(m));
-    const mTxns = state.partnerTxns.filter(w => w.date.startsWith(m));
+    const mPartnerTxns = state.partnerTxns.filter(w => w.date.startsWith(m));
+    const mDrvTxns = state.driverTxns.filter(dt => dt.date.startsWith(m));
+    const mSavings = state.dumperSavings.filter(sv => (sv.forMonth === m || sv.date.startsWith(m)));
+    const settlement = state.settlements.find(s => s.month === m);
 
-    let billed = 0, received = 0, pending = 0, expSum = 0;
+    // 2. Totals Calculation
+    let billed = 0, pending = 0, received = 0, expSum = 0;
     mTrips.forEach(t => {
       billed += t.total;
-      pending += (t.total - t.payments.reduce((s, p) => s + p.amt, 0));
+      const pSum = t.payments.reduce((s, p) => s + p.amt, 0);
+      pending += (t.total - pSum);
     });
     state.trips.forEach(t => t.payments.forEach(p => { if (p.date.startsWith(m)) received += p.amt; }));
     mExps.forEach(e => expSum += e.amt);
+
+    const netProfit = received - expSum;
+    const halfShare = netProfit / 2;
+
+    // 3. Partner 50-50 Calc
+    let p1Adj = 0, p2Adj = 0;
+    mPartnerTxns.forEach(tx => {
+      const d = tx.type === 'withdraw' ? -tx.amt : tx.amt;
+      if (tx.partnerKey === 'p1') p1Adj += d; else p2Adj += d;
+    });
+    const p1Net = halfShare + p1Adj;
+    const p2Net = halfShare + p2Adj;
+
+    // Partner Payout Status (If Locked)
+    let payoutHtml = '';
+    if (settlement) {
+      const payouts = settlement.payouts || { p1: [], p2: [] };
+      const buildPayoutRow = (key, netAmt) => {
+        const pName = state.partners[key];
+        const absAmt = Math.abs(netAmt);
+        const list = payouts[key] || [];
+        const paidSum = list.reduce((s, x) => s + x.amt, 0);
+        const rem = absAmt - paidSum;
+        const typeLbl = netAmt >= 0 ? 'देणे' : 'घेणे';
+        const status = rem <= 0 ? '✅ पूर्ण दिले/मिळाले' : `⏳ बाकी: ₹${rem}`;
+        const hist = list.length
+          ? list.map(x => `• ${x.date}: ₹${x.amt} (${x.mode}) - ${x.note}`).join('<br>')
+          : 'अजून पेमेंट नोंदवलेले नाही.';
+        return `<tr>
+          <td><b>${pName}</b></td>
+          <td>${typeLbl}: ₹${absAmt}</td>
+          <td>₹${paidSum}</td>
+          <td><b>${status}</b></td>
+          <td style="font-size:11px;">${hist}</td>
+        </tr>`;
+      };
+      payoutHtml = `
+        <div class="sub-title">अंतिम पेमेंट स्थिती (लॉक तारीख: ${settlement.lockedAt})</div>
+        <table>
+          <thead><tr><th>पार्टनर</th><th>अंतिम रक्कम</th><th>दिले/मिळाले</th><th>स्थिती / बाकी</th><th>कधी व कसे दिले (तपशील)</th></tr></thead>
+          <tbody>
+            ${buildPayoutRow('p1', settlement.p1Net)}
+            ${buildPayoutRow('p2', settlement.p2Net)}
+          </tbody>
+        </table>`;
+    }
+
+    // 4. Driver Totals
+    const totalDrvPaidThisMonth = mDrvTxns.reduce((s, dt) => s + dt.amt, 0);
+
+    // 5. All-time Dumper Savings Balance
+    let allSavIn = 0, allSavOut = 0;
+    state.dumperSavings.forEach(sv => {
+      if (sv.type === 'deposit') allSavIn += sv.amt;
+      else allSavOut += sv.amt;
+    });
+    const allSavBal = allSavIn - allSavOut;
 
     const win = window.open('', '_blank');
     win.document.write(`
       <html lang="mr">
       <head>
         <meta charset="UTF-8">
-        <title>डम्पर मासिक रिपोर्ट - ${m}</title>
+        <title>डम्पर मासिक संपूर्ण रिपोर्ट - ${m}</title>
         <style>
-          body { font-family: system-ui, sans-serif; padding: 20px; color: #222; font-size: 13px; }
-          .summary { display: flex; gap: 12px; margin: 12px 0 20px; border: 1px solid #ccc; padding: 10px; background: #f9f9f9; }
-          .summary div { flex: 1; }
-          table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-          th, td { border: 1px solid #999; padding: 6px 8px; text-align: left; }
-          th { background: #eee; }
-          @media print { button { display: none; } }
+          body { font-family: system-ui, -apple-system, sans-serif; padding: 18px; color: #111; font-size: 12px; line-height: 1.4; }
+          .header { border-bottom: 2px solid #0d6efd; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+          .header h2 { margin: 0; color: #0d6efd; font-size: 18px; }
+          .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+          .box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; background: #f8fafc; text-align: center; }
+          .box small { color: #555; font-size: 11px; display: block; }
+          .box b { font-size: 14px; }
+          h3 { background: #e9ecef; padding: 5px 8px; border-left: 4px solid #0d6efd; font-size: 13px; margin: 16px 0 6px 0; }
+          .sub-title { font-weight: bold; font-size: 12px; margin: 8px 0 4px 0; color: #333; }
+          table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 11.5px; }
+          th, td { border: 1px solid #999; padding: 5px 6px; text-align: left; vertical-align: top; }
+          th { background: #f1f5f9; font-weight: bold; }
+          .text-right { text-align: right; }
+          .total-row { background: #f8fafc; font-weight: bold; }
+          .green { color: #15803d; }
+          .red { color: #b91c1c; }
+          .footer { margin-top: 24px; padding-top: 8px; border-top: 1px dashed #999; display: flex; justify-content: space-between; font-size: 11px; color: #555; }
+          @media print {
+            button.print-btn { display: none; }
+            body { padding: 0; }
+            h3 { page-break-after: avoid; }
+            table { page-break-inside: auto; }
+            tr { page-break-inside: avoid; }
+          }
         </style>
       </head>
       <body>
-        <button onclick="window.print()" style="padding:8px 16px; font-weight:bold; margin-bottom:12px;">🖨️ PDF सेव्ह / प्रिंट करा</button>
-        <h2>🚛 डम्पर पार्टनरशिप मासिक रिपोर्ट — ${formatMonthLabel(m)} (${m})</h2>
-        <div class="summary">
-          <div><small>खेपा / ठरलेले भाडे</small><br><b>${mTrips.length} / ₹${billed}</b></div>
-          <div><small>या महिन्यात जमा</small><br><b>₹${received}</b></div>
-          <div><small>येणे बाकी</small><br><b>₹${pending}</b></div>
-          <div><small>एकूण खर्च</small><br><b>₹${expSum}</b></div>
-          <div><small>निव्वळ नफा</small><br><b>₹${received - expSum}</b></div>
+        <button class="print-btn" onclick="window.print()" style="padding:8px 18px; background:#0d6efd; color:#fff; border:none; border-radius:5px; font-weight:bold; cursor:pointer; margin-bottom:12px;">
+          🖨️ PDF सेव्ह / प्रिंट करा
+        </button>
+
+        <div class="header">
+          <div>
+            <h2>🚛 डम्पर पार्टनरशिप मासिक संपूर्ण रिपोर्ट</h2>
+            <div>महिना: <b>${mLabel} (${m})</b> | पार्टनर: <b>${state.partners.p1}</b> व <b>${state.partners.p2}</b></div>
+          </div>
+          <div style="text-align:right; font-size:11px; color:#555;">
+            रिपोर्ट तारीख: ${today}<br>
+            स्थिती: <b>${settlement ? '🔒 लॉक केलेला' : 'चालू / ओपन'}</b>
+          </div>
         </div>
-        <h3>१. खेप आणि जमा (${formatMonthLabel(m)})</h3>
+
+        <!-- सारांश -->
+        <div class="summary-grid">
+          <div class="box"><small>एकूण खेपा / भाडे</small><b>${mTrips.length} / ₹${billed}</b></div>
+          <div class="box"><small>या महिन्यात जमा</small><b class="green">₹${received}</b></div>
+          <div class="box"><small>पार्टी येणे बाकी</small><b class="red">₹${pending}</b></div>
+          <div class="box"><small>एकूण खर्च</small><b class="red">₹${expSum}</b></div>
+          <div class="box"><small>निव्वळ नफा (जमा - खर्च)</small><b class="green">₹${netProfit}</b></div>
+          <div class="box"><small>प्रत्येकी ५०% हिस्सा</small><b>₹${halfShare}</b></div>
+          <div class="box"><small>ड्रायव्हरला दिले (या महिन्यात)</small><b>₹${totalDrvPaidThisMonth}</b></div>
+          <div class="box"><small>एकूण शिल्लक डम्पर बचत</small><b style="color:#6f42c1;">₹${allSavBal}</b></div>
+        </div>
+
+        <!-- १. खेप आणि जमा -->
+        <h3>१. खेप आणि जमा तपशील (${mTrips.length} खेपा)</h3>
         <table>
-          <thead><tr><th>तारीख</th><th>गाडी</th><th>पार्टी</th><th>मार्ग</th><th>ठरलेले</th><th>जमा</th><th>बाकी</th></tr></thead>
-          <tbody>${mTrips.map(t => {
-            const pSum = t.payments.reduce((s, p) => s + p.amt, 0);
-            return `<tr><td>${t.date}</td><td>${t.veh || '-'}</td><td>${t.party}</td><td>${t.route}</td><td>₹${t.total}</td><td>₹${pSum}</td><td>₹${t.total - pSum}</td></tr>`;
-          }).join('') || '<tr><td colspan="7">नोंद नाही.</td></tr>'}</tbody>
+          <thead>
+            <tr>
+              <th>तारीख</th><th>गाडी नं.</th><th>पार्टी व मार्ग</th>
+              <th class="text-right">ठरलेले</th><th class="text-right">जमा</th><th class="text-right">बाकी</th>
+              <th>जमा हिस्ट्री (कधी / कसे / तपशील)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${mTrips.length ? mTrips.map(t => {
+              const pSum = t.payments.reduce((s, p) => s + p.amt, 0);
+              const pend = t.total - pSum;
+              const pHist = t.payments.length
+                ? t.payments.map(p => `• <b>${p.date}</b>: ₹${p.amt} (${p.mode}) - ${p.desc}`).join('<br>')
+                : 'अजून जमा नाही';
+              return `<tr>
+                <td>${t.date}</td>
+                <td>${t.veh || '-'}</td>
+                <td><b>${t.party}</b><br><small>${t.route}</small></td>
+                <td class="text-right">₹${t.total}</td>
+                <td class="text-right green">₹${pSum}</td>
+                <td class="text-right ${pend > 0 ? 'red' : 'green'}">${pend > 0 ? '₹' + pend : 'पूर्ण ✓'}</td>
+                <td style="font-size:11px;">${pHist}</td>
+              </tr>`;
+            }).join('') : '<tr><td colspan="7">या महिन्यात खेपा नाहीत.</td></tr>'}
+            <tr class="total-row">
+              <td colspan="3">एकूण</td>
+              <td class="text-right">₹${billed}</td>
+              <td class="text-right green">₹${received}</td>
+              <td class="text-right red">₹${pending}</td>
+              <td>(या महिन्यात जमा झालेली एकूण रक्कम: ₹${received})</td>
+            </tr>
+          </tbody>
         </table>
-        <h3>२. खर्च (${formatMonthLabel(m)})</h3>
+
+        <!-- २. खर्च -->
+        <h3>२. खर्च तपशील (${mExps.length} नोंदी)</h3>
         <table>
-          <thead><tr><th>तारीख</th><th>गाडी</th><th>प्रकार</th><th>तपशील</th><th>रक्कम</th></tr></thead>
-          <tbody>${mExps.map(e => `<tr><td>${e.date}</td><td>${e.veh || '-'}</td><td>${e.cat}</td><td>${e.note}</td><td>₹${e.amt}</td></tr>`).join('') || '<tr><td colspan="5">नोंद नाही.</td></tr>'}</tbody>
+          <thead><tr><th>तारीख</th><th>गाडी नं.</th><th>खर्चाचा प्रकार</th><th>तपशील</th><th class="text-right">रक्कम</th></tr></thead>
+          <tbody>
+            ${mExps.length ? mExps.map(e => `<tr>
+              <td>${e.date}</td><td>${e.veh || '-'}</td><td>${e.cat}</td><td>${e.note}</td><td class="text-right red">₹${e.amt}</td>
+            </tr>`).join('') : '<tr><td colspan="5">या महिन्यात खर्च नाही.</td></tr>'}
+            <tr class="total-row">
+              <td colspan="4">एकूण खर्च</td>
+              <td class="text-right red">₹${expSum}</td>
+            </tr>
+          </tbody>
         </table>
-        <h3>३. पार्टनर व्यवहार (${formatMonthLabel(m)})</h3>
+
+        <!-- ३. पार्टनर ५०-५० हिशोब -->
+        <h3>३. पार्टनर ५०-५० हिशोब व व्यवहार</h3>
         <table>
-          <thead><tr><th>तारीख</th><th>पार्टनर</th><th>प्रकार</th><th>रक्कम</th><th>तपशील</th></tr></thead>
-          <tbody>${mTxns.map(w => `<tr><td>${w.date}</td><td>${state.partners[w.partnerKey]}</td><td>${w.type === 'withdraw' ? 'घेतले (-)' : 'जमा (+)'}</td><td>₹${w.amt}</td><td>${w.desc}</td></tr>`).join('') || '<tr><td colspan="5">नोंद नाही.</td></tr>'}</tbody>
+          <thead><tr><th>पार्टनर नाव</th><th class="text-right">५०% नफा हिस्सा</th><th class="text-right">महिना व्यवहार (+/-)</th><th class="text-right">अंतिम हिशोब</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><b>${state.partners.p1}</b></td>
+              <td class="text-right">₹${halfShare}</td>
+              <td class="text-right">${p1Adj >= 0 ? '+₹' + p1Adj : '-₹' + Math.abs(p1Adj)}</td>
+              <td class="text-right ${p1Net >= 0 ? 'green' : 'red'}"><b>${p1Net >= 0 ? 'देणे: ₹' + p1Net : 'येणे बाकी: ₹' + Math.abs(p1Net)}</b></td>
+            </tr>
+            <tr>
+              <td><b>${state.partners.p2}</b></td>
+              <td class="text-right">₹${halfShare}</td>
+              <td class="text-right">${p2Adj >= 0 ? '+₹' + p2Adj : '-₹' + Math.abs(p2Adj)}</td>
+              <td class="text-right ${p2Net >= 0 ? 'green' : 'red'}"><b>${p2Net >= 0 ? 'देणे: ₹' + p2Net : 'येणे बाकी: ₹' + Math.abs(p2Net)}</b></td>
+            </tr>
+          </tbody>
         </table>
+
+        <div class="sub-title">या महिन्यातील पार्टनर व्यवहार (घेतले / परत जमा / कॅरी-फॉरवर्ड)</div>
+        <table>
+          <thead><tr><th>तारीख</th><th>पार्टनर</th><th>प्रकार</th><th>तपशील</th><th class="text-right">रक्कम</th></tr></thead>
+          <tbody>
+            ${mPartnerTxns.length ? mPartnerTxns.map(w => `<tr>
+              <td>${w.date}</td><td>${state.partners[w.partnerKey]}</td>
+              <td>${w.type === 'withdraw' ? 'घेतले / दिले (-)' : 'जमा / कॅरी-फॉरवर्ड (+)'}</td>
+              <td>${w.desc}</td>
+              <td class="text-right ${w.type === 'withdraw' ? 'red' : 'green'}">${w.type === 'withdraw' ? '-' : '+'}₹${w.amt}</td>
+            </tr>`).join('') : '<tr><td colspan="5">या महिन्यात पार्टनर व्यवहार नाहीत.</td></tr>'}
+          </tbody>
+        </table>
+        ${payoutHtml}
+
+        <!-- ४. ड्रायव्हर पगार व उचल -->
+        <h3>४. ड्रायव्हर पगार व उचल तपशील</h3>
+        <table>
+          <thead><tr><th>ड्रायव्हर नाव</th><th>गाडी नं.</th><th class="text-right">मासिक पगार</th><th class="text-right">या महिन्यात दिले</th><th class="text-right">देणे बाकी</th></tr></thead>
+          <tbody>
+            ${state.drivers.length ? state.drivers.map(d => {
+              const paid = mDrvTxns.filter(dt => dt.driverId === d.id).reduce((s, dt) => s + dt.amt, 0);
+              const pend = d.salary - paid;
+              return `<tr>
+                <td><b>${d.name}</b></td><td>${d.veh || '-'}</td>
+                <td class="text-right">₹${d.salary}</td>
+                <td class="text-right">₹${paid}</td>
+                <td class="text-right ${pend > 0 ? 'red' : 'green'}"><b>${pend > 0 ? 'बाकी: ₹' + pend : (pend < 0 ? 'जास्त: ₹' + Math.abs(pend) : 'पूर्ण दिले ✓')}</b></td>
+              </tr>`;
+            }).join('') : '<tr><td colspan="5">ड्रायव्हर नोंदवलेले नाहीत.</td></tr>'}
+          </tbody>
+        </table>
+
+        <div class="sub-title">ड्रायव्हर उचल / पगार हिस्ट्री (${mLabel})</div>
+        <table>
+          <thead><tr><th>तारीख</th><th>ड्रायव्हर</th><th>मोड</th><th>तपशील</th><th class="text-right">रक्कम</th></tr></thead>
+          <tbody>
+            ${mDrvTxns.length ? mDrvTxns.map(dt => {
+              const drv = state.drivers.find(d => d.id === dt.driverId);
+              return `<tr><td>${dt.date}</td><td>${drv ? drv.name : '-'}</td><td>${dt.mode}</td><td>${dt.note}</td><td class="text-right red">₹${dt.amt}</td></tr>`;
+            }).join('') : '<tr><td colspan="5">या महिन्यात उचल/पगार नोंद नाही.</td></tr>'}
+          </tbody>
+        </table>
+
+        <!-- ५. डम्पर बचत -->
+        <h3>५. डम्पर बचत / भविष्य निधी (या महिन्याची नोंद व एकूण शिल्लक)</h3>
+        <table>
+          <thead><tr><th>तारीख</th><th>प्रकार</th><th>महिन्यासाठी</th><th>तपशील</th><th class="text-right">रक्कम</th></tr></thead>
+          <tbody>
+            ${mSavings.length ? mSavings.map(sv => `<tr>
+              <td>${sv.date}</td>
+              <td>${sv.type === 'deposit' ? 'बचत जमा (+)' : 'वापरले (-)'}</td>
+              <td>${sv.forMonth || '-'}</td>
+              <td>${sv.note}</td>
+              <td class="text-right ${sv.type === 'deposit' ? 'green' : 'red'}">${sv.type === 'deposit' ? '+' : '-'}₹${sv.amt}</td>
+            </tr>`).join('') : '<tr><td colspan="5">या महिन्यात बचत नोंद नाही.</td></tr>'}
+            <tr class="total-row">
+              <td colspan="4">सर्व महिन्यांची एकूण शिल्लक बचत (Total जमा: ₹${allSavIn} | वापरले: ₹${allSavOut})</td>
+              <td class="text-right" style="color:#6f42c1;">₹${allSavBal}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="footer">
+          <div>सही (${state.partners.p1}): ___________________</div>
+          <div>सही (${state.partners.p2}): ___________________</div>
+        </div>
       </body>
       </html>
     `);
