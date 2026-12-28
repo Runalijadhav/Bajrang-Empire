@@ -994,6 +994,38 @@
     await saveCloud();
   };
 
+  // Partner settlement payout add karnyasathi
+  window.addPartnerPayout = async (settlementId, pKey) => {
+    const s = state.settlements.find(item => item.id === settlementId);
+    if (!s) return;
+    if (!s.payouts) s.payouts = { p1: [], p2: [] };
+
+    const targetAmt = Math.abs(pKey === 'p1' ? s.p1Net : s.p2Net);
+    const alreadyPaid = (s.payouts[pKey] || []).reduce((sum, p) => sum + p.amt, 0);
+    const pending = targetAmt - alreadyPaid;
+
+    const amtStr = prompt(`${state.partners[pKey]} ला किती पैसे दिले? (बाकी: ₹${pending})`, pending);
+    if (!amtStr) return;
+    const amt = Number(amtStr);
+    if (!amt || amt <= 0) return;
+
+    const mode = prompt('कसे दिले? (उदा. रोख / UPI / बँक)', 'रोख (Cash)') || 'रोख (Cash)';
+    const note = prompt('तपशील (ऐच्छिक):', `${formatMonthLabel(s.month)} हिशोब चुकता`) || 'हिशोब दिला';
+    const payDate = prompt('तारीख (YYYY-MM-DD):', today) || today;
+
+    s.payouts[pKey].push({ date: payDate, amt, mode, note });
+    await saveCloud();
+  };
+
+  // Partner settlement payout delete karnyasathi
+  window.deletePartnerPayout = async (settlementId, pKey, idx) => {
+    if (!confirm('ही पेमेंट नोंद डिलीट करायची का?')) return;
+    const s = state.settlements.find(item => item.id === settlementId);
+    if (!s || !s.payouts || !s.payouts[pKey]) return;
+    s.payouts[pKey].splice(idx, 1);
+    await saveCloud();
+  };
+
   // ==================== MONTH-WISE EXCEL & PDF EXPORT ====================
   window.exportMonthExcel = () => {
     const m = getActiveMonth();
@@ -1208,9 +1240,62 @@
       </table>
       <button class="btn ${locked ? 'btn-secondary' : 'btn-success'} btn-sm w-100" ${locked ? 'disabled' : ''} onclick="saveMonthlySettlement('${selMonth}', ${p1Net}, ${p2Net})">${locked ? `🔒 ${formatMonthLabel(selMonth)} लॉक झाला आहे` : `${formatMonthLabel(selMonth)} लॉक करा आणि बाकी पुढे ट्रान्सफर करा`}</button>`;
 
+    // settlementList.innerHTML = state.settlements.length === 0
+    //   ? '<div class="small text-muted">अजून एकाही महिन्याचा हिशोब लॉक केलेला नाही.</div>'
+    //   : state.settlements.map(s => `<div class="card p-2 mb-2 bg-light small"><div class="d-flex justify-content-between fw-bold"><span>🔒 ${formatMonthLabel(s.month)} (${s.month})</span><span class="text-muted fw-normal">लॉक: ${s.lockedAt}</span></div><div>${state.partners.p1}: <b>${s.p1Net >= 0 ? 'देणे ₹' + s.p1Net : 'येणे बाकी ₹' + Math.abs(s.p1Net)}</b> | ${state.partners.p2}: <b>${s.p2Net >= 0 ? 'देणे ₹' + s.p2Net : 'येणे बाकी ₹' + Math.abs(s.p2Net)}</b></div><div class="text-muted" style="font-size:12px;">${s.autoNote}</div></div>`).join('');
     settlementList.innerHTML = state.settlements.length === 0
       ? '<div class="small text-muted">अजून एकाही महिन्याचा हिशोब लॉक केलेला नाही.</div>'
-      : state.settlements.map(s => `<div class="card p-2 mb-2 bg-light small"><div class="d-flex justify-content-between fw-bold"><span>🔒 ${formatMonthLabel(s.month)} (${s.month})</span><span class="text-muted fw-normal">लॉक: ${s.lockedAt}</span></div><div>${state.partners.p1}: <b>${s.p1Net >= 0 ? 'देणे ₹' + s.p1Net : 'येणे बाकी ₹' + Math.abs(s.p1Net)}</b> | ${state.partners.p2}: <b>${s.p2Net >= 0 ? 'देणे ₹' + s.p2Net : 'येणे बाकी ₹' + Math.abs(s.p2Net)}</b></div><div class="text-muted" style="font-size:12px;">${s.autoNote}</div></div>`).join('');
+      : state.settlements.map(s => {
+        const payouts = s.payouts || { p1: [], p2: [] };
+
+        const renderPartnerPayRow = (key, netAmt) => {
+          const pName = state.partners[key];
+          const absAmt = Math.abs(netAmt);
+          if (netAmt === 0) {
+            return `<div class="border-top pt-1 mt-1 small"><b>${pName}:</b> <span class="badge bg-success">हिशोब पूर्ण क्लिअर (₹0)</span></div>`;
+          }
+          const list = payouts[key] || [];
+          const paidSum = list.reduce((sum, x) => sum + x.amt, 0);
+          const pending = absAmt - paidSum;
+          const labelType = netAmt > 0 ? 'देणे' : 'घेणे';
+
+          const statusBadge = pending <= 0
+            ? `<span class="badge bg-success ms-1">पूर्ण दिले/मिळाले ✓</span>`
+            : `<span class="badge bg-warning text-dark ms-1">बाकी: ₹${pending}</span>`;
+
+          const btnHtml = pending > 0
+            ? `<button class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:11px;" onclick="addPartnerPayout(${s.id}, '${key}')">+ पैसे दिले नोंदवा</button>`
+            : '';
+
+          const histHtml = list.length
+            ? `<div class="ps-2 mt-1 border-start border-2 border-success" style="font-size:11px;">
+                ${list.map((p, i) => `
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span>• <b>${p.date}</b>: ₹${p.amt} (${p.mode}) - <i>${p.note}</i></span>
+                    <button class="btn btn-link text-danger p-0 ms-2 text-decoration-none fw-bold" onclick="deletePartnerPayout(${s.id}, '${key}', ${i})">×</button>
+                  </div>`).join('')}
+               </div>`
+            : '';
+
+          return `<div class="border-top pt-2 mt-2 small">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-1">
+              <div><b>${pName}</b> (${labelType}: <b>₹${absAmt}</b> | जमा/दिले: <b class="text-success">₹${paidSum}</b>) ${statusBadge}</div>
+              ${btnHtml}
+            </div>
+            ${histHtml}
+          </div>`;
+        };
+
+        return `<div class="card p-2 mb-2 bg-light small">
+          <div class="d-flex justify-content-between fw-bold mb-1">
+            <span>🔒 ${formatMonthLabel(s.month)} (${s.month})</span>
+            <span class="text-muted fw-normal">लॉक तारीख: ${s.lockedAt}</span>
+          </div>
+          ${renderPartnerPayRow('p1', s.p1Net)}
+          ${renderPartnerPayRow('p2', s.p2Net)}
+          <div class="text-muted mt-2 pt-1 border-top" style="font-size:11px;">${s.autoNote}</div>
+        </div>`;
+      }).join('');
   };
 
   // ==================== RENDER DRIVERS (MONTH-WISE) ====================
