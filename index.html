@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>डम्पर पार्टनरशिप हिशोब (महिनावार)</title>
+  <title>डम्पर पार्टनरशिप हिशोब</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230d6efd'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E%F0%9F%9A%9B%3C/text%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230d6efd'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E%F0%9F%9A%9B%3C/text%3E%3C/svg%3E">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -15,8 +15,6 @@
     .card-pending { border-left: 4px solid #ffc107; }
     .card-saving { border-left: 4px solid #6f42c1; background: linear-gradient(135deg, #f8f5ff, #fff); }
     .history-box { background: #f8f9fa; border-radius: 6px; padding: 6px 10px; margin-top: 6px; border-left: 3px solid #198754; }
-    .auto-badge { background-color: #e7f1ff; color: #084298; border: 1px solid #b6d4fe; font-size: 11px; padding: 2px 6px; border-radius: 4px; }
-    .repay-badge { background-color: #d1e7dd; color: #0f5132; border: 1px solid #badbcc; font-size: 11px; padding: 2px 6px; border-radius: 4px; }
     .veh-badge { background-color: #212529; color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 4px; }
     .btn-icon { padding: 1px 6px; font-size: 12px; line-height: 1.4; }
     .month-bar { background: linear-gradient(135deg, #0d6efd, #0a58ca); color: #fff; border-radius: 10px; }
@@ -50,7 +48,7 @@
     <span>स्टोरेज: <b id="storageMeter">0 KB / 1024 KB</b></span>
   </div>
 
-  <!-- ==================== मास्टर महिना निवडा बार ==================== -->
+  <!-- महिना निवडा बार -->
   <div class="month-bar p-2 mb-3 shadow-sm">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div class="d-flex align-items-center gap-1">
@@ -60,7 +58,7 @@
       </div>
       <div class="d-flex flex-wrap gap-1">
         <button class="btn btn-sm btn-light text-success fw-bold" onclick="exportMonthExcel()">📊 Excel</button>
-        <button class="btn btn-sm btn-light text-dark fw-bold" onclick="exportMonthPDF()">🖨️ PDF</button>
+        <button class="btn btn-sm btn-light text-dark fw-bold" onclick="exportMonthPDF()">🖨️ PDF रिपोर्ट</button>
         <button class="btn btn-sm btn-light text-primary fw-bold" onclick="downloadMonthBackup()">💾 बॅकअप</button>
         <button class="btn btn-sm btn-danger fw-bold" onclick="safeCleanMonth()">🧹 क्लीन</button>
         <button class="btn btn-sm btn-warning fw-bold" onclick="document.getElementById('restoreFileInput').click()">📂 रिस्टोअर</button>
@@ -68,155 +66,157 @@
       </div>
     </div>
     <div class="small mt-1 opacity-75 text-center text-sm-start">
-      सध्याचा महिना: <b id="activeMonthLabel"></b> — टॅब १ ते ४ फक्त याच महिन्याचे आहेत; टॅब ५ (डम्पर बचत) ही भविष्यासाठी एकत्रित (Total) आहे.
+      सध्याचा महिना: <b id="activeMonthLabel"></b> — सर्व हिशोब आणि रिपोर्ट फक्त याच महिन्याचे आहेत.
     </div>
   </div>
 
-  <!-- ==================== महिनावार डॅशबोर्ड सारांश ==================== -->
+  <!-- महिनावार सारांश डॅशबोर्ड -->
   <div class="row g-2 mb-3 text-center">
     <div class="col-6 col-md-3">
       <div class="card p-2 card-stat shadow-sm">
-        <small class="text-muted">या महिन्यातील खेपा</small>
-        <h6 class="fw-bold mb-0"><span id="mTripCount">0</span> खेपा</h6>
-        <small class="text-primary fw-bold" id="mBilled">₹0</small>
+        <small class="text-muted">या महिन्यात जमा (खेपा)</small>
+        <h6 class="fw-bold text-primary mb-0" id="mReceived">₹0</h6>
+        <small class="text-muted"><span id="mTripCount">0</span> खेपा | भाडे: ₹<span id="mBilled">0</span></small>
       </div>
     </div>
     <div class="col-6 col-md-3">
       <div class="card p-2 card-pending shadow-sm">
-        <small class="text-muted">या महिन्याचे येणे बाकी</small>
+        <small class="text-muted">पार्टी येणे बाकी</small>
         <h6 class="fw-bold text-warning mb-0" id="mPending">₹0</h6>
-        <small class="text-muted" id="mReceivedLabel">जमा: ₹0</small>
+        <small class="text-muted">या महिन्यातील खेपांचे</small>
       </div>
     </div>
     <div class="col-6 col-md-3">
       <div class="card p-2 card-expense shadow-sm">
-        <small class="text-muted">या महिन्याचा खर्च</small>
-        <h6 class="fw-bold text-danger mb-0" id="mExpense">₹0</h6>
-        <small class="text-muted"><span id="mExpCount">0</span> नोंदी</small>
+        <small class="text-muted">एकूण वजावट</small>
+        <h6 class="fw-bold text-danger mb-0" id="mTotalCut">₹0</h6>
+        <small class="text-muted" id="mCutBreakup" style="font-size:10px;">खर्च+ड्रायव्हर+बचत</small>
       </div>
     </div>
     <div class="col-6 col-md-3">
       <div class="card p-2 card-profit shadow-sm">
-        <small class="text-muted">निव्वळ नफा (जमा - खर्च)</small>
+        <small class="text-muted">निव्वळ नफा</small>
         <h6 class="fw-bold text-success mb-0" id="mNetProfit">₹0</h6>
-        <small class="text-success" id="mHalfLabel">प्रत्येकी ५०%: ₹0</small>
+        <small class="text-success fw-bold" id="mHalfLabel">प्रत्येकी ५०%: ₹0</small>
       </div>
     </div>
   </div>
 
-  <!-- टॅब्स (5 Tabs) -->
+  <!-- टॅब्स -->
   <ul class="nav nav-pills nav-fill mb-3 bg-white p-1 rounded shadow-sm">
     <li class="nav-item"><button class="nav-link active" id="btn-trips" onclick="showTab('trips')">१. खेप</button></li>
     <li class="nav-item"><button class="nav-link" id="btn-expenses" onclick="showTab('expenses')">२. खर्च</button></li>
-    <li class="nav-item"><button class="nav-link" id="btn-partners" onclick="showTab('partners')">३. पार्टनर</button></li>
-    <li class="nav-item"><button class="nav-link" id="btn-drivers" onclick="showTab('drivers')">४. ड्रायव्हर</button></li>
-    <li class="nav-item"><button class="nav-link" id="btn-savings" onclick="showTab('savings')">५. डम्पर बचत</button></li>
+    <li class="nav-item"><button class="nav-link" id="btn-drivers" onclick="showTab('drivers')">३. ड्रायव्हर</button></li>
+    <li class="nav-item"><button class="nav-link" id="btn-savings" onclick="showTab('savings')">४. गाडी बचत</button></li>
+    <li class="nav-item"><button class="nav-link" id="btn-partners" onclick="showTab('partners')">५. पार्टनर हिशोब</button></li>
   </ul>
 
-  <!-- ==================== टॅब १: खेप आणि जमा (महिनावार) ==================== -->
+  <!-- ==================== टॅब १: खेप आणि जमा ==================== -->
   <div id="tab-trips">
     <div class="card p-3 mb-3 shadow-sm">
       <h6 class="fw-bold">नवीन खेप नोंदवा</h6>
       <form id="tripForm" class="row g-2">
-        <div class="col-4">
-          <label class="small text-muted">तारीख</label>
-          <input type="date" id="tDate" class="form-control form-control-sm" required>
-        </div>
-        <div class="col-4">
-          <label class="small text-muted">गाडी नं. (ऐच्छिक)</label>
-          <input type="text" id="tVeh" class="form-control form-control-sm" placeholder="MH-09-...">
-        </div>
-        <div class="col-4">
-          <label class="small text-muted">पार्टी / साईटचे नाव</label>
-          <input type="text" id="tParty" class="form-control form-control-sm" placeholder="पार्टीचे नाव" required>
-        </div>
-        <div class="col-12">
-          <label class="small text-muted">कुठून ते कुठे (मार्ग व मटेरियल)</label>
-          <input type="text" id="tRoute" class="form-control form-control-sm" placeholder="उदा. खाण ते कोल्हापूर (वाळू / खडी)" required>
-        </div>
-        <div class="col-4">
-          <label class="small text-muted">ठरलेले भाडे (₹)</label>
-          <input type="number" id="tTotal" class="form-control form-control-sm" placeholder="₹" required>
-        </div>
-        <div class="col-4">
-          <label class="small text-muted">सुरुवातीला जमा (₹)</label>
-          <input type="number" id="tPaid" class="form-control form-control-sm" value="0" required>
-        </div>
-        <div class="col-4">
-          <label class="small text-muted">पैसे कसे मिळाले</label>
-          <select id="tMode" class="form-select form-select-sm">
-            <option value="रोख (Cash)">रोख (Cash)</option>
-            <option value="UPI / बँक">UPI / बँक</option>
-            <option value="बाकी (Pending)">बाकी (Pending)</option>
-          </select>
-        </div>
-        <div class="col-12">
-          <input type="text" id="tDesc" class="form-control form-control-sm" placeholder="जमा तपशील (उदा. ॲडव्हान्स रोख घेतले / कोणाकडे जमा)">
-        </div>
-        <div class="col-12">
-          <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold">खेप सेव्ह करा</button>
-        </div>
+        <div class="col-4"><label class="small text-muted">तारीख</label><input type="date" id="tDate" class="form-control form-control-sm" required></div>
+        <div class="col-4"><label class="small text-muted">गाडी नं.</label><input type="text" id="tVeh" class="form-control form-control-sm" placeholder="MH-09-..."></div>
+        <div class="col-4"><label class="small text-muted">पार्टीचे नाव</label><input type="text" id="tParty" class="form-control form-control-sm" placeholder="पार्टी / साईट" required></div>
+        <div class="col-12"><label class="small text-muted">कुठून ते कुठे (मार्ग)</label><input type="text" id="tRoute" class="form-control form-control-sm" placeholder="उदा. खाण ते कोल्हापूर" required></div>
+        <div class="col-4"><label class="small text-muted">ठरलेले भाडे (₹)</label><input type="number" id="tTotal" class="form-control form-control-sm" required></div>
+        <div class="col-4"><label class="small text-muted">सुरुवातीला जमा (₹)</label><input type="number" id="tPaid" class="form-control form-control-sm" value="0" required></div>
+        <div class="col-4"><label class="small text-muted">पेमेंट मोड</label><select id="tMode" class="form-select form-select-sm"><option value="रोख (Cash)">रोख (Cash)</option><option value="UPI / बँक">UPI / बँक</option><option value="बाकी (Pending)">बाकी (Pending)</option></select></div>
+        <div class="col-12"><input type="text" id="tDesc" class="form-control form-control-sm" placeholder="तपशील (ऐच्छिक)"></div>
+        <div class="col-12"><button type="submit" class="btn btn-primary btn-sm w-100 fw-bold">खेप सेव्ह करा</button></div>
       </form>
     </div>
-
     <div class="card p-2 mb-2 shadow-sm bg-light">
-      <div class="row g-2 align-items-center">
-        <div class="col-7">
-          <input type="text" id="tripSearch" class="form-control form-control-sm" placeholder="🔍 या महिन्यात शोधा (पार्टी / मार्ग / गाडी नं.)" oninput="renderAll()">
-        </div>
-        <div class="col-5">
-          <select id="tripFilter" class="form-select form-select-sm" onchange="renderAll()">
-            <option value="all">या महिन्यातील सर्व खेपा</option>
-            <option value="pending">फक्त येणे बाकी (Pending)</option>
-            <option value="paid">फक्त पूर्ण जमा (Paid)</option>
-          </select>
-        </div>
+      <div class="row g-2">
+        <div class="col-7"><input type="text" id="tripSearch" class="form-control form-control-sm" placeholder="🔍 पार्टी, मार्ग किंवा गाडी शोधा..." oninput="renderAll()"></div>
+        <div class="col-5"><select id="tripFilter" class="form-select form-select-sm" onchange="renderAll()"><option value="all">या महिन्यातील सर्व</option><option value="pending">फक्त येणे बाकी</option><option value="paid">फक्त पूर्ण जमा</option></select></div>
       </div>
     </div>
     <div id="tripList"></div>
   </div>
 
-  <!-- ==================== टॅब २: खर्च (महिनावार) ==================== -->
+  <!-- ==================== टॅब २: खर्च ==================== -->
   <div id="tab-expenses" style="display:none;">
     <div class="card p-3 mb-3 shadow-sm">
       <h6 class="fw-bold">खर्च नोंदवा (डिझेल / मेंटेनन्स / इतर)</h6>
       <form id="expForm" class="row g-2">
-        <div class="col-4">
-          <label class="small text-muted">तारीख</label>
-          <input type="date" id="eDate" class="form-control form-control-sm" required>
-        </div>
-        <div class="col-4">
-          <label class="small text-muted">गाडी नं. (ऐच्छिक)</label>
-          <input type="text" id="eVeh" class="form-control form-control-sm" placeholder="MH-09-...">
-        </div>
-        <div class="col-4">
-          <label class="small text-muted">खर्चाचा प्रकार</label>
-          <select id="eCat" class="form-select form-select-sm">
-            <option value="डिझेल (Diesel)">डिझेल (Diesel)</option>
-            <option value="ड्रायव्हर पगार / भत्ता">ड्रायव्हर पगार / भत्ता</option>
-            <option value="मेंटेनन्स / दुरुस्ती">मेंटेनन्स / दुरुस्ती</option>
-            <option value="टोल / RTO / इतर">टोल / RTO / इतर</option>
-          </select>
-        </div>
-        <div class="col-7">
-          <input type="text" id="eNote" class="form-control form-control-sm" placeholder="तपशील (उदा. ५० लिटर डिझेल)" required>
-        </div>
-        <div class="col-5">
-          <input type="number" id="eAmt" class="form-control form-control-sm" placeholder="खर्च रक्कम ₹" required>
-        </div>
-        <div class="col-12">
-          <button type="submit" class="btn btn-danger btn-sm w-100 fw-bold">खर्च सेव्ह करा</button>
-        </div>
+        <div class="col-4"><label class="small text-muted">तारीख</label><input type="date" id="eDate" class="form-control form-control-sm" required></div>
+        <div class="col-4"><label class="small text-muted">गाडी नं.</label><input type="text" id="eVeh" class="form-control form-control-sm" placeholder="MH-09-..."></div>
+        <div class="col-4"><label class="small text-muted">प्रकार</label><select id="eCat" class="form-select form-select-sm"><option value="डिझेल (Diesel)">डिझेल (Diesel)</option><option value="मेंटेनन्स / दुरुस्ती">मेंटेनन्स / दुरुस्ती</option><option value="टोल / RTO / इतर">टोल / RTO / इतर</option></select></div>
+        <div class="col-7"><input type="text" id="eNote" class="form-control form-control-sm" placeholder="तपशील" required></div>
+        <div class="col-5"><input type="number" id="eAmt" class="form-control form-control-sm" placeholder="खर्च ₹" required></div>
+        <div class="col-12"><button type="submit" class="btn btn-danger btn-sm w-100 fw-bold">खर्च सेव्ह करा</button></div>
       </form>
     </div>
-
-    <div class="card p-2 mb-2 shadow-sm bg-light">
-      <input type="text" id="expSearch" class="form-control form-control-sm" placeholder="🔍 या महिन्यातील खर्च शोधा..." oninput="renderAll()">
-    </div>
+    <div class="card p-2 mb-2 shadow-sm bg-light"><input type="text" id="expSearch" class="form-control form-control-sm" placeholder="🔍 खर्च शोधा..." oninput="renderAll()"></div>
     <div id="expList"></div>
   </div>
 
-  <!-- ==================== टॅब ३: पार्टनर हिशोब (महिनावार) ==================== -->
+  <!-- ==================== टॅब ३: ड्रायव्हर पगार ==================== -->
+  <div id="tab-drivers" style="display:none;">
+    <div class="card p-3 mb-3 shadow-sm">
+      <h6 class="fw-bold">१. ड्रायव्हर जोडा</h6>
+      <form id="driverForm" class="row g-2">
+        <div class="col-5"><input type="text" id="dName" class="form-control form-control-sm" placeholder="ड्रायव्हरचे नाव" required></div>
+        <div class="col-4"><input type="number" id="dSalary" class="form-control form-control-sm" placeholder="मासिक पगार ₹" required></div>
+        <div class="col-3"><input type="text" id="dVeh" class="form-control form-control-sm" placeholder="गाडी नं."></div>
+        <div class="col-12"><button type="submit" class="btn btn-dark btn-sm w-100 fw-bold">+ ड्रायव्हर सेव्ह करा</button></div>
+      </form>
+    </div>
+
+    <div class="card p-3 mb-3 shadow-sm border-primary">
+      <h6 class="fw-bold text-primary">२. या महिन्यात दिलेला पगार / उचल नोंदवा</h6>
+      <form id="driverTxnForm" class="row g-2">
+        <div class="col-4"><label class="small text-muted">तारीख</label><input type="date" id="dtDate" class="form-control form-control-sm" required></div>
+        <div class="col-4"><label class="small text-muted">ड्रायव्हर निवडा</label><select id="dtDriver" class="form-select form-select-sm" required></select></div>
+        <div class="col-4"><label class="small text-muted">रक्कम (₹)</label><input type="number" id="dtAmt" class="form-control form-control-sm" required></div>
+        <div class="col-4"><select id="dtMode" class="form-select form-select-sm"><option value="रोख (Cash)">रोख (Cash)</option><option value="UPI / बँक">UPI / बँक</option></select></div>
+        <div class="col-8"><input type="text" id="dtNote" class="form-control form-control-sm" placeholder="तपशील (उदा. उचल / पगार)" required></div>
+        <div class="col-12"><button type="submit" class="btn btn-primary btn-sm w-100 fw-bold">पगार / उचल सेव्ह करा</button></div>
+      </form>
+    </div>
+
+    <div class="card p-3 mb-3 shadow-sm">
+      <h6 class="fw-bold text-success mb-2">३. या महिन्याचा ड्रायव्हर बाकी पगार (<span id="drvMonthLabel"></span>)</h6>
+      <div id="driverSummaryList"></div>
+    </div>
+    <div class="card p-3 shadow-sm">
+      <h6 class="fw-bold mb-2">४. या महिन्यात दिलेली यादी</h6>
+      <div id="driverTxnList"></div>
+    </div>
+  </div>
+
+  <!-- ==================== टॅब ४: गाडी बचत (भविष्यासाठी) ==================== -->
+  <div id="tab-savings" style="display:none;">
+    <div class="card p-3 mb-3 shadow-sm card-saving">
+      <div class="row text-center g-2">
+        <div class="col-4"><small class="text-muted">एकूण जमा बचत</small><h6 class="fw-bold text-success mb-0" id="savTotalIn">₹0</h6></div>
+        <div class="col-4"><small class="text-muted">वापरलेले पैसे</small><h6 class="fw-bold text-danger mb-0" id="savTotalOut">₹0</h6></div>
+        <div class="col-4"><small class="text-muted">सध्या शिल्लक बचत</small><h5 class="fw-bold mb-0" style="color: #6f42c1;" id="savBalance">₹0</h5></div>
+      </div>
+      <div class="small text-muted text-center mt-2">बचत जमा केली की ती <b>त्या महिन्याच्या नफ्यातून वजा</b> होते. वापरलेली बचत (पासिंग/टायर) शिल्लक बचतीतून वजा होते.</div>
+    </div>
+
+    <div class="card p-3 mb-3 shadow-sm">
+      <h6 class="fw-bold">गाडीसाठी बचत बाजूला ठेवा किंवा वापरा</h6>
+      <form id="savingForm" class="row g-2">
+        <div class="col-4"><label class="small text-muted">तारीख</label><input type="date" id="sDate" class="form-control form-control-sm" required></div>
+        <div class="col-4"><label class="small text-muted">प्रकार</label><select id="sType" class="form-select form-select-sm"><option value="deposit">+ बचत बाजूला ठेवली</option><option value="use">- बचत वापरली (पासिंग/खर्च)</option></select></div>
+        <div class="col-4"><label class="small text-muted">रक्कम (₹)</label><input type="number" id="sAmt" class="form-control form-control-sm" required></div>
+        <div class="col-4"><label class="small text-muted">कोणत्या महिन्याची?</label><input type="month" id="sForMonth" class="form-control form-control-sm"></div>
+        <div class="col-8"><label class="small text-muted">तपशील (कारण)</label><input type="text" id="sNote" class="form-control form-control-sm" placeholder="उदा. मासिक बचत / पासिंग खर्च" required></div>
+        <div class="col-12"><button type="submit" class="btn btn-sm w-100 fw-bold text-white" style="background-color: #6f42c1;">बचत नोंद सेव्ह करा</button></div>
+      </form>
+    </div>
+
+    <div class="card p-3 shadow-sm">
+      <h6 class="fw-bold mb-2">संपूर्ण बचत व वापर हिस्ट्री (सर्व महिने)</h6>
+      <div id="savingHistoryList"></div>
+    </div>
+  </div>
+
+  <!-- ==================== टॅब ५: सोपा पार्टनर हिशोब ==================== -->
   <div id="tab-partners" style="display:none;">
     <div class="card p-2 mb-3 shadow-sm bg-light">
       <div class="small text-muted mb-1">पार्टनर्सची नावे सेट करा:</div>
@@ -227,166 +227,14 @@
       </div>
     </div>
 
-    <div class="card p-3 mb-3 shadow-sm">
-      <h6 class="fw-bold text-primary">१. या महिन्यातील पार्टनर व्यवहार (घेतले / दिले / परत जमा)</h6>
-      <form id="partnerTxnForm" class="row g-2">
-        <div class="col-4"><input type="date" id="wDate" class="form-control form-control-sm" required></div>
-        <div class="col-4"><select id="wPartner" class="form-select form-select-sm"></select></div>
-        <div class="col-4">
-          <select id="wType" class="form-select form-select-sm">
-            <option value="withdraw">पैसे घेतले / दिले (-)</option>
-            <option value="repay">पार्टनरने परत जमा केले (+)</option>
-          </select>
-        </div>
-        <div class="col-4"><input type="number" id="wAmt" class="form-control form-control-sm" placeholder="रक्कम ₹" required></div>
-        <div class="col-8"><input type="text" id="wDesc" class="form-control form-control-sm" placeholder="तपशील (उदा. घरगुती खर्चासाठी घेतले)" required></div>
-        <div class="col-12"><button type="submit" class="btn btn-warning btn-sm w-100 fw-bold">व्यवहार सेव्ह करा</button></div>
-      </form>
-      <div class="small fw-bold text-muted mt-2 mb-1">या महिन्याची व्यवहार यादी:</div>
-      <div id="withdrawList" style="max-height: 240px; overflow-y: auto;"></div>
-    </div>
-
-    <div class="card p-3 mb-3 shadow-sm border-success">
-      <h6 class="fw-bold text-success mb-2">२. निवडलेल्या महिन्याचा ५०-५० हिशोब</h6>
-      <div id="monthlyCalcBox"></div>
-    </div>
-
-    <div class="card p-3 shadow-sm">
-      <h6 class="fw-bold">३. सर्व महिन्यांचा लॉक केलेला हिस्ट्री तक्ता</h6>
-      <div id="settlementList"></div>
-    </div>
-  </div>
-
-  <!-- ==================== टॅब ४: ड्रायव्हर पगार व उचल (महिनावार) ==================== -->
-  <div id="tab-drivers" style="display:none;">
-    <!-- १. नवीन ड्रायव्हर जोडा -->
-    <div class="card p-3 mb-3 shadow-sm">
-      <h6 class="fw-bold">१. ड्रायव्हर यादी / नवीन ड्रायव्हर जोडा</h6>
-      <form id="driverForm" class="row g-2">
-        <div class="col-5">
-          <input type="text" id="dName" class="form-control form-control-sm" placeholder="ड्रायव्हरचे नाव" required>
-        </div>
-        <div class="col-4">
-          <input type="number" id="dSalary" class="form-control form-control-sm" placeholder="मासिक पगार ₹" required>
-        </div>
-        <div class="col-3">
-          <input type="text" id="dVeh" class="form-control form-control-sm" placeholder="गाडी नं.">
-        </div>
-        <div class="col-12">
-          <button type="submit" class="btn btn-dark btn-sm w-100 fw-bold">+ ड्रायव्हर सेव्ह करा</button>
-        </div>
-      </form>
-    </div>
-
-    <!-- २. उचल / पगार दिला नोंदवा -->
-    <div class="card p-3 mb-3 shadow-sm border-primary">
-      <h6 class="fw-bold text-primary">२. ड्रायव्हरला उचल / पगार दिला नोंदवा</h6>
-      <form id="driverTxnForm" class="row g-2">
-        <div class="col-4">
-          <label class="small text-muted">तारीख</label>
-          <input type="date" id="dtDate" class="form-control form-control-sm" required>
-        </div>
-        <div class="col-4">
-          <label class="small text-muted">ड्रायव्हर निवडा</label>
-          <select id="dtDriver" class="form-select form-select-sm" required></select>
-        </div>
-        <div class="col-4">
-          <label class="small text-muted">रक्कम (₹)</label>
-          <input type="number" id="dtAmt" class="form-control form-control-sm" placeholder="₹" required>
-        </div>
-        <div class="col-4">
-          <select id="dtMode" class="form-select form-select-sm">
-            <option value="रोख (Cash)">रोख (Cash)</option>
-            <option value="UPI / बँक">UPI / बँक</option>
-          </select>
-        </div>
-        <div class="col-8">
-          <input type="text" id="dtNote" class="form-control form-control-sm" placeholder="तपशील (उदा. उचल / भत्ता / फायनल पगार)" required>
-        </div>
-        <div class="col-12">
-          <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold">पेमेंट सेव्ह करा</button>
-        </div>
-      </form>
-    </div>
-
-    <!-- ३. या महिन्याचा ड्रायव्हरनिहाय बाकी पगार -->
-    <div class="card p-3 mb-3 shadow-sm">
-      <h6 class="fw-bold text-success mb-2">३. या महिन्याचा ड्रायव्हर पगार सारांश (<span id="drvMonthLabel"></span>)</h6>
-      <div id="driverSummaryList"></div>
-    </div>
-
-    <!-- ४. या महिन्याची उचल / पगार हिस्ट्री -->
-    <div class="card p-3 shadow-sm">
-      <h6 class="fw-bold mb-2">४. या महिन्यातील उचल / पगार हिस्ट्री</h6>
-      <div id="driverTxnList"></div>
-    </div>
-  </div>
-
-  <!-- ==================== टॅब ५: डम्पर बचत / भविष्य निधी (एकत्रित) ==================== -->
-  <div id="tab-savings" style="display:none;">
-    <!-- बचत सारांश कार्ड -->
-    <div class="card p-3 mb-3 shadow-sm card-saving">
-      <div class="row text-center g-2">
-        <div class="col-4">
-          <small class="text-muted">एकूण जमा बचत</small>
-          <h6 class="fw-bold text-success mb-0" id="savTotalIn">₹0</h6>
-        </div>
-        <div class="col-4">
-          <small class="text-muted">आतापर्यंत वापरले</small>
-          <h6 class="fw-bold text-danger mb-0" id="savTotalOut">₹0</h6>
-        </div>
-        <div class="col-4">
-          <small class="text-muted">सध्या शिल्लक बचत</small>
-          <h5 class="fw-bold mb-0" style="color: #6f42c1;" id="savBalance">₹0</h5>
-        </div>
-      </div>
-      <div class="small text-muted text-center mt-2">
-        ही रक्कम <b>पासिंग, इन्शुरन्स, टायर किंवा मोठ्या दुरुस्तीसाठी</b> बाजूला ठेवलेली एकत्रित बचत आहे (सर्व महिन्यांची एकूण).
-      </div>
-    </div>
-
-    <!-- नवीन बचत जमा / वापर फॉर्म -->
-    <div class="card p-3 mb-3 shadow-sm">
-      <h6 class="fw-bold">बचत जमा करा किंवा भविष्यात वापरा</h6>
-      <form id="savingForm" class="row g-2">
-        <div class="col-4">
-          <label class="small text-muted">तारीख</label>
-          <input type="date" id="sDate" class="form-control form-control-sm" required>
-        </div>
-        <div class="col-4">
-          <label class="small text-muted">प्रकार</label>
-          <select id="sType" class="form-select form-select-sm">
-            <option value="deposit">+ बचत बाजूला ठेवली</option>
-            <option value="use">- बचत वापरली (पासिंग/खर्च)</option>
-          </select>
-        </div>
-        <div class="col-4">
-          <label class="small text-muted">रक्कम (₹)</label>
-          <input type="number" id="sAmt" class="form-control form-control-sm" placeholder="₹" required>
-        </div>
-        <div class="col-4">
-          <label class="small text-muted">कोणत्या महिन्यासाठी?</label>
-          <input type="month" id="sForMonth" class="form-control form-control-sm">
-        </div>
-        <div class="col-8">
-          <label class="small text-muted">तपशील (कारणं)</label>
-          <input type="text" id="sNote" class="form-control form-control-sm" placeholder="उदा. मासिक बचत / गाडी पासिंग खर्च" required>
-        </div>
-        <div class="col-12">
-          <button type="submit" class="btn btn-sm w-100 fw-bold text-white" style="background-color: #6f42c1;">नोंद सेव्ह करा</button>
-        </div>
-      </form>
-    </div>
-
-    <!-- संपूर्ण बचत हिस्ट्री (महिनावार + वापर) -->
-    <div class="card p-3 shadow-sm">
-      <h6 class="fw-bold mb-2">संपूर्ण बचत व वापर हिस्ट्री (सर्व महिने)</h6>
-      <div id="savingHistoryList"></div>
+    <div class="card p-3 shadow-sm border-success">
+      <h6 class="fw-bold text-success mb-2"><span id="pMonthTitle"></span> — सोपा ५०-५० हिशोब</h6>
+      <div id="partnerSimpleBox"></div>
     </div>
   </div>
 </div>
 
-<!-- ==================== पॉपअप १: जमा पैसे नोंदवा ==================== -->
+<!-- ==================== पॉपअप १: जमा पैसे नोंदवा (खेप) ==================== -->
 <div class="modal fade" id="payModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
@@ -397,15 +245,8 @@
         <div class="row g-2">
           <div class="col-6"><label class="small">तारीख</label><input type="date" id="mDate" class="form-control form-control-sm"></div>
           <div class="col-6"><label class="small">रक्कम (₹)</label><input type="number" id="mAmt" class="form-control form-control-sm"></div>
-          <div class="col-12">
-            <label class="small">पैसे कसे मिळाले</label>
-            <select id="mMode" class="form-select form-select-sm">
-              <option value="रोख (Cash)">रोख (Cash)</option>
-              <option value="UPI (GPay / PhonePe)">UPI (GPay / PhonePe)</option>
-              <option value="बँक ट्रान्सफर">बँक ट्रान्सफर</option>
-            </select>
-          </div>
-          <div class="col-12"><label class="small">तपशील (Description)</label><input type="text" id="mDesc" class="form-control form-control-sm" placeholder="उदा. पार्टीकडून रोख मिळाले"></div>
+          <div class="col-12"><label class="small">मोड</label><select id="mMode" class="form-select form-select-sm"><option value="रोख (Cash)">रोख (Cash)</option><option value="UPI / बँक">UPI / बँक</option></select></div>
+          <div class="col-12"><label class="small">तपशील</label><input type="text" id="mDesc" class="form-control form-control-sm" placeholder="उदा. हप्ता जमा"></div>
         </div>
       </div>
       <div class="modal-footer py-1"><button type="button" class="btn btn-success btn-sm w-100" onclick="confirmPayment()">जमा सेव्ह करा</button></div>
@@ -413,19 +254,39 @@
   </div>
 </div>
 
-<!-- ==================== पॉपअप २: खेप एडिट करा ==================== -->
+<!-- ==================== पॉपअप २: पार्टनरला पैसे दिले ==================== -->
+<div class="modal fade" id="partnerPayModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header py-2"><h6 class="modal-title fw-bold">पार्टनरला पैसे दिले नोंदवा</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <input type="hidden" id="ppKey">
+        <div class="mb-2 small text-muted" id="ppInfo"></div>
+        <div class="row g-2">
+          <div class="col-6"><label class="small">तारीख</label><input type="date" id="ppDate" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="small">रक्कम (₹)</label><input type="number" id="ppAmt" class="form-control form-control-sm"></div>
+          <div class="col-12"><label class="small">कसे दिले?</label><select id="ppMode" class="form-select form-select-sm"><option value="रोख (Cash)">रोख (Cash)</option><option value="UPI / बँक">UPI / बँक</option></select></div>
+          <div class="col-12"><label class="small">तपशील</label><input type="text" id="ppNote" class="form-control form-control-sm" placeholder="उदा. नफ्याचा हिस्सा दिला"></div>
+        </div>
+      </div>
+      <div class="modal-footer py-1"><button type="button" class="btn btn-primary btn-sm w-100" onclick="confirmPartnerPay()">सेव्ह करा</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== पॉपअप ३: खेप एडिट ==================== -->
 <div class="modal fade" id="editTripModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-      <div class="modal-header py-2"><h6 class="modal-title fw-bold">खेप माहिती बदला (Edit)</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-header py-2"><h6 class="modal-title fw-bold">खेप बदला</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
       <div class="modal-body">
         <input type="hidden" id="etId">
         <div class="row g-2">
           <div class="col-6"><label class="small">तारीख</label><input type="date" id="etDate" class="form-control form-control-sm"></div>
           <div class="col-6"><label class="small">गाडी नं.</label><input type="text" id="etVeh" class="form-control form-control-sm"></div>
-          <div class="col-6"><label class="small">पार्टी / साईटचे नाव</label><input type="text" id="etParty" class="form-control form-control-sm"></div>
-          <div class="col-6"><label class="small">ठरलेले भाडे (₹)</label><input type="number" id="etTotal" class="form-control form-control-sm"></div>
-          <div class="col-12"><label class="small">कुठून ते कुठे</label><input type="text" id="etRoute" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="small">पार्टी</label><input type="text" id="etParty" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="small">भाडे (₹)</label><input type="number" id="etTotal" class="form-control form-control-sm"></div>
+          <div class="col-12"><label class="small">मार्ग</label><input type="text" id="etRoute" class="form-control form-control-sm"></div>
         </div>
       </div>
       <div class="modal-footer py-1"><button type="button" class="btn btn-primary btn-sm w-100" onclick="saveEditTrip()">बदल सेव्ह करा</button></div>
@@ -433,56 +294,22 @@
   </div>
 </div>
 
-<!-- ==================== पॉपअप ३: खर्च एडिट करा ==================== -->
+<!-- ==================== पॉपअप ४: खर्च एडिट ==================== -->
 <div class="modal fade" id="editExpModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-      <div class="modal-header py-2"><h6 class="modal-title fw-bold">खर्च माहिती बदला (Edit)</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-header py-2"><h6 class="modal-title fw-bold">खर्च बदला</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
       <div class="modal-body">
         <input type="hidden" id="eeId">
         <div class="row g-2">
           <div class="col-6"><label class="small">तारीख</label><input type="date" id="eeDate" class="form-control form-control-sm"></div>
           <div class="col-6"><label class="small">गाडी नं.</label><input type="text" id="eeVeh" class="form-control form-control-sm"></div>
-          <div class="col-6">
-            <label class="small">खर्चाचा प्रकार</label>
-            <select id="eeCat" class="form-select form-select-sm">
-              <option value="डिझेल (Diesel)">डिझेल (Diesel)</option>
-              <option value="ड्रायव्हर पगार / भत्ता">ड्रायव्हर पगार / भत्ता</option>
-              <option value="मेंटेनन्स / दुरुस्ती">मेंटेनन्स / दुरुस्ती</option>
-              <option value="टोल / RTO / इतर">टोल / RTO / इतर</option>
-            </select>
-          </div>
-          <div class="col-6"><label class="small">खर्च रक्कम (₹)</label><input type="number" id="eeAmt" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="small">प्रकार</label><select id="eeCat" class="form-select form-select-sm"><option value="डिझेल (Diesel)">डिझेल (Diesel)</option><option value="मेंटेनन्स / दुरुस्ती">मेंटेनन्स / दुरुस्ती</option><option value="टोल / RTO / इतर">टोल / RTO / इतर</option></select></div>
+          <div class="col-6"><label class="small">रक्कम (₹)</label><input type="number" id="eeAmt" class="form-control form-control-sm"></div>
           <div class="col-12"><label class="small">तपशील</label><input type="text" id="eeNote" class="form-control form-control-sm"></div>
         </div>
       </div>
       <div class="modal-footer py-1"><button type="button" class="btn btn-danger btn-sm w-100" onclick="saveEditExp()">बदल सेव्ह करा</button></div>
-    </div>
-  </div>
-</div>
-
-<!-- ==================== पॉपअप ४: पार्टनर व्यवहार एडिट करा ==================== -->
-<div class="modal fade" id="editPartnerModal" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header py-2"><h6 class="modal-title fw-bold">पार्टनर व्यवहार बदला (Edit)</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-      <div class="modal-body">
-        <input type="hidden" id="epId">
-        <div class="row g-2">
-          <div class="col-6"><label class="small">तारीख</label><input type="date" id="epDate" class="form-control form-control-sm"></div>
-          <div class="col-6"><label class="small">पार्टनर</label><select id="epPartner" class="form-select form-select-sm"></select></div>
-          <div class="col-6">
-            <label class="small">प्रकार</label>
-            <select id="epType" class="form-select form-select-sm">
-              <option value="withdraw">पैसे घेतले / दिले (-)</option>
-              <option value="repay">पार्टनरने परत जमा केले (+)</option>
-            </select>
-          </div>
-          <div class="col-6"><label class="small">रक्कम (₹)</label><input type="number" id="epAmt" class="form-control form-control-sm"></div>
-          <div class="col-12"><label class="small">तपशील</label><input type="text" id="epDesc" class="form-control form-control-sm"></div>
-        </div>
-      </div>
-      <div class="modal-footer py-1"><button type="button" class="btn btn-warning btn-sm w-100 fw-bold" onclick="saveEditPartnerTxn()">बदल सेव्ह करा</button></div>
     </div>
   </div>
 </div>
@@ -505,8 +332,8 @@
 
   // ⬇️ २. फक्त दोघांचे ALLOWED GMAIL IDs इथे टाका (स्मॉल लेटर्स मध्ये) ⬇️
   const ALLOWED_EMAILS = [
-    "runalijadhav007007@gmail.com",
-    "viveksangavkar1918@gmail.com"
+    "partner1@gmail.com",
+    "partner2@gmail.com"
   ];
 
   const app = initializeApp(firebaseConfig);
@@ -519,23 +346,22 @@
   let state = {
     trips: [],
     expenses: [],
-    partnerTxns: [],
-    settlements: [],
     drivers: [],
     driverTxns: [],
     dumperSavings: [],
+    partnerPayouts: [], // { id, month, partnerKey, date, amt, mode, note }
     partners: { p1: 'पार्टनर १', p2: 'पार्टनर २' }
   };
 
   const today = new Date().toISOString().split('T')[0];
-  ['tDate', 'eDate', 'wDate', 'dtDate', 'sDate'].forEach(id => document.getElementById(id).value = today);
+  ['tDate', 'eDate', 'dtDate', 'sDate', 'ppDate'].forEach(id => document.getElementById(id).value = today);
   document.getElementById('activeMonth').value = today.slice(0, 7);
   document.getElementById('sForMonth').value = today.slice(0, 7);
 
   let payModalObj = new bootstrap.Modal(document.getElementById('payModal'));
+  let partnerPayModalObj = new bootstrap.Modal(document.getElementById('partnerPayModal'));
   let editTripModalObj = new bootstrap.Modal(document.getElementById('editTripModal'));
   let editExpModalObj = new bootstrap.Modal(document.getElementById('editExpModal'));
-  let editPartnerModalObj = new bootstrap.Modal(document.getElementById('editPartnerModal'));
 
   const monthNamesMr = ['जानेवारी', 'फेब्रुवारी', 'मार्च', 'एप्रिल', 'मे', 'जून', 'जुलै', 'ऑगस्ट', 'सप्टेंबर', 'ऑक्टोबर', 'नोव्हेंबर', 'डिसेंबर'];
   function formatMonthLabel(ym) {
@@ -543,6 +369,8 @@
     const [y, m] = ym.split('-').map(Number);
     return `${monthNamesMr[m - 1]} ${y}`;
   }
+
+  function getActiveMonth() { return document.getElementById('activeMonth').value; }
 
   window.shiftMonth = (delta) => {
     const input = document.getElementById('activeMonth');
@@ -553,6 +381,30 @@
     input.value = `${y}-${String(m).padStart(2, '0')}`;
     renderAll();
   };
+
+  // ==================== मध्यवर्ती अचूक गणित (Single Source of Truth) ====================
+  function calcMonthTotals(m) {
+    const mTrips = state.trips.filter(t => t.date.startsWith(m));
+    const mExps = state.expenses.filter(e => e.date.startsWith(m));
+    const mDrvTxns = state.driverTxns.filter(dt => dt.date.startsWith(m));
+    const mSavDeposits = state.dumperSavings.filter(sv => sv.type === 'deposit' && (sv.forMonth === m || (!sv.forMonth && sv.date.startsWith(m))));
+
+    let billed = 0, pending = 0, received = 0, expSum = 0, drvPaid = 0, savDep = 0;
+    mTrips.forEach(t => {
+      billed += t.total;
+      pending += (t.total - t.payments.reduce((s, p) => s + p.amt, 0));
+    });
+    state.trips.forEach(t => t.payments.forEach(p => { if (p.date.startsWith(m)) received += p.amt; }));
+    mExps.forEach(e => expSum += e.amt);
+    mDrvTxns.forEach(dt => drvPaid += dt.amt);
+    mSavDeposits.forEach(sv => savDep += sv.amt);
+
+    const totalCut = expSum + drvPaid + savDep;
+    const netProfit = received - totalCut;
+    const halfShare = netProfit / 2;
+
+    return { mTrips, mExps, mDrvTxns, mSavDeposits, billed, pending, received, expSum, drvPaid, savDep, totalCut, netProfit, halfShare };
+  }
 
   document.getElementById('googleLoginBtn').onclick = async () => {
     document.getElementById('authError').innerText = '';
@@ -570,7 +422,6 @@
         document.getElementById('authError').innerText = `प्रवेश नाकारला! (${email}) ला परवानगी नाही.`;
         return;
       }
-
       document.getElementById('loginView').style.display = 'none';
       document.getElementById('appView').style.display = 'block';
       document.getElementById('userEmailDisplay').innerText = email;
@@ -584,11 +435,10 @@
           state = {
             trips: d.trips || [],
             expenses: d.expenses || [],
-            partnerTxns: d.partnerTxns || [],
-            settlements: d.settlements || [],
             drivers: d.drivers || [],
             driverTxns: d.driverTxns || [],
             dumperSavings: d.dumperSavings || [],
+            partnerPayouts: d.partnerPayouts || [],
             partners: d.partners || { p1: 'पार्टनर १', p2: 'पार्टनर २' }
           };
           document.getElementById('p1NameInput').value = state.partners.p1;
@@ -598,7 +448,6 @@
       }, (err) => {
         document.getElementById('syncStatus').className = 'badge bg-danger';
         document.getElementById('syncStatus').innerText = 'सिंक त्रुटी';
-        console.error(err);
       });
     } else {
       if (unsubscribeSnapshot) unsubscribeSnapshot();
@@ -613,13 +462,11 @@
   }
 
   window.showTab = (tab) => {
-    ['trips', 'expenses', 'partners', 'drivers', 'savings'].forEach(t => {
+    ['trips', 'expenses', 'drivers', 'savings', 'partners'].forEach(t => {
       document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
       document.getElementById('btn-' + t).classList.toggle('active', t === tab);
     });
-    if (tab === 'partners') renderPartners();
-    if (tab === 'drivers') renderDrivers();
-    if (tab === 'savings') renderSavings();
+    renderAll();
   };
 
   window.savePartnerNames = async () => {
@@ -628,1035 +475,330 @@
     await saveCloud();
   };
 
-  function getActiveMonth() {
-    return document.getElementById('activeMonth').value;
-  }
-
-  // ==================== BACKUP, SAFE CLEAN & RESTORE ====================
+  // ==================== बॅकअप, सेफ क्लीन आणि रिस्टोअर ====================
   window.downloadMonthBackup = () => {
     const m = getActiveMonth();
-    const filteredData = {
-      trips: state.trips.filter(t => t.date.startsWith(m)),
-      expenses: state.expenses.filter(e => e.date.startsWith(m)),
-      partnerTxns: state.partnerTxns.filter(w => w.date.startsWith(m)),
-      settlements: state.settlements.filter(s => s.month === m),
-      drivers: state.drivers,
-      driverTxns: state.driverTxns.filter(dt => dt.date.startsWith(m)),
-      dumperSavings: state.dumperSavings,
-      partners: state.partners
+    const payload = {
+      appName: 'Dumper_Hisheb_Simple', month: m, exportedAt: new Date().toISOString(),
+      data: {
+        trips: state.trips.filter(t => t.date.startsWith(m)),
+        expenses: state.expenses.filter(e => e.date.startsWith(m)),
+        drivers: state.drivers,
+        driverTxns: state.driverTxns.filter(dt => dt.date.startsWith(m)),
+        dumperSavings: state.dumperSavings,
+        partnerPayouts: state.partnerPayouts.filter(pp => pp.month === m),
+        partners: state.partners
+      }
     };
-    const backupPayload = { appName: 'Dumper_Partnership_Hisheb', month: m, exportedAt: new Date().toISOString(), data: filteredData };
-    const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `Dumper_Backup_${m}.json`;
-    link.click();
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Dumper_Backup_${m}.json`; a.click();
   };
 
   window.safeCleanMonth = async () => {
     const m = getActiveMonth();
     const paidTrips = state.trips.filter(t => t.date.startsWith(m) && (t.total - t.payments.reduce((s, p) => s + p.amt, 0)) <= 0);
     const exps = state.expenses.filter(e => e.date.startsWith(m));
-    const txns = state.partnerTxns.filter(w => w.date.startsWith(m));
     const drvTxns = state.driverTxns.filter(dt => dt.date.startsWith(m));
+    const pPays = state.partnerPayouts.filter(pp => pp.month === m);
 
-    if (!paidTrips.length && !exps.length && !txns.length && !drvTxns.length) {
-      alert(`${formatMonthLabel(m)} मध्ये क्लीन करण्यासारखा पूर्ण झालेला डेटा नाही.`);
-      return;
+    if (!paidTrips.length && !exps.length && !drvTxns.length && !pPays.length) {
+      alert(`${formatMonthLabel(m)} मध्ये क्लीन करण्यासारखा पूर्ण डेटा नाही.`); return;
     }
-
-    const ok = confirm(
-      `⚠️ सेफ क्लीन (${formatMonthLabel(m)}):\n\n` +
-      `• पूर्ण जमा खेपा डिलीट होतील: ${paidTrips.length}\n` +
-      `• खर्च नोंदी डिलीट होतील: ${exps.length}\n` +
-      `• पार्टनर व्यवहार डिलीट होतील: ${txns.length}\n` +
-      `• ड्रायव्हर उचल नोंदी डिलीट होतील: ${drvTxns.length}\n` +
-      `✅ येणे बाकी (Pending) खेपा आणि डम्पर बचत सुरक्षित राहतील.\n\n` +
-      `आधी आपोआप JSON बॅकअप डाउनलोड होईल. पुढे जायचे का?`
-    );
-    if (!ok) return;
+    if (!confirm(`${formatMonthLabel(m)} चा बॅकअप घेऊन पूर्ण जमा खेपा (${paidTrips.length}), खर्च (${exps.length}), ड्रायव्हर पगार (${drvTxns.length}) साफ करायचे का? (येणे बाकी खेपा व गाडी बचत सुरक्षित राहतील).`)) return;
 
     downloadMonthBackup();
-
     state.trips = state.trips.filter(t => !t.date.startsWith(m) || (t.total - t.payments.reduce((s, p) => s + p.amt, 0)) > 0);
     state.expenses = state.expenses.filter(e => !e.date.startsWith(m));
-    state.partnerTxns = state.partnerTxns.filter(w => !w.date.startsWith(m));
     state.driverTxns = state.driverTxns.filter(dt => !dt.date.startsWith(m));
-    state.settlements = state.settlements.filter(s => s.month !== m);
-
+    state.partnerPayouts = state.partnerPayouts.filter(pp => pp.month !== m);
     await saveCloud();
-    alert(`${formatMonthLabel(m)} मधील जुना डेटा साफ झाला.`);
   };
 
   window.restoreBackup = (event) => {
-    const file = event.target.files[0];
-    if (!file) return;
+    const file = event.target.files[0]; if (!file) return;
     const reader = new FileReader();
     reader.onload = async (e) => {
       try {
         const parsed = JSON.parse(e.target.result);
-        const restored = parsed.data ? parsed.data : parsed;
-        if (!Array.isArray(restored.trips) || !Array.isArray(restored.expenses)) {
-          alert('चुकीची बॅकअप फाईल!'); return;
-        }
-        if (!confirm(`फाईलमध्ये ${restored.trips.length} खेपा आणि ${restored.expenses.length} खर्च आहेत. सध्याच्या डेटामध्ये हा बॅकअप परत जोडायचा का?`)) return;
-
-        const eT = new Set(state.trips.map(t => t.id));
-        const eX = new Set(state.expenses.map(x => x.id));
-        const eW = new Set(state.partnerTxns.map(w => w.id));
-        const eS = new Set(state.settlements.map(s => s.month));
-        const eD = new Set(state.drivers.map(d => d.id));
-        const eDT = new Set(state.driverTxns.map(dt => dt.id));
-        const eSV = new Set(state.dumperSavings.map(sv => sv.id));
-
-        restored.trips.forEach(t => { if (!eT.has(t.id)) state.trips.push(t); });
-        restored.expenses.forEach(x => { if (!eX.has(x.id)) state.expenses.push(x); });
-        (restored.partnerTxns || []).forEach(w => { if (!eW.has(w.id)) state.partnerTxns.push(w); });
-        (restored.settlements || []).forEach(s => { if (!eS.has(s.month)) state.settlements.push(s); });
-        (restored.drivers || []).forEach(d => { if (!eD.has(d.id)) state.drivers.push(d); });
-        (restored.driverTxns || []).forEach(dt => { if (!eDT.has(dt.id)) state.driverTxns.push(dt); });
-        (restored.dumperSavings || []).forEach(sv => { if (!eSV.has(sv.id)) state.dumperSavings.push(sv); });
-
-        state.trips.sort((a, b) => b.date.localeCompare(a.date));
-        state.expenses.sort((a, b) => b.date.localeCompare(a.date));
-        state.partnerTxns.sort((a, b) => b.date.localeCompare(a.date));
-        state.driverTxns.sort((a, b) => b.date.localeCompare(a.date));
-        state.dumperSavings.sort((a, b) => b.date.localeCompare(a.date));
-
+        const r = parsed.data ? parsed.data : parsed;
+        if (!Array.isArray(r.trips)) { alert('चुकीची बॅकअप फाईल!'); return; }
+        if (!confirm(`बॅकअप डेटा परत जोडायचा का?`)) return;
+        const merge = (arr, incoming) => {
+          const ids = new Set(arr.map(x => x.id));
+          (incoming || []).forEach(x => { if (!ids.has(x.id)) arr.push(x); });
+        };
+        merge(state.trips, r.trips);
+        merge(state.expenses, r.expenses);
+        merge(state.drivers, r.drivers);
+        merge(state.driverTxns, r.driverTxns);
+        merge(state.dumperSavings, r.dumperSavings);
+        merge(state.partnerPayouts, r.partnerPayouts);
         await saveCloud();
-        alert('बॅकअप डेटा यशस्वीरित्या परत जोडला गेला!');
-      } catch (err) { alert('फाईल वाचताना त्रुटी: ' + err.message); }
+        alert('बॅकअप यशस्वीरित्या परत जोडला गेला!');
+      } catch (err) { alert('त्रुटी: ' + err.message); }
       finally { event.target.value = ''; }
     };
     reader.readAsText(file);
   };
 
-  // ==================== खेप: ADD / EDIT / DELETE ====================
+  // ==================== खेप ====================
   document.getElementById('tripForm').onsubmit = async (e) => {
     e.preventDefault();
     const initPaid = Number(tPaid.value);
-    const payments = initPaid > 0 ? [{ date: tDate.value, amt: initPaid, mode: tMode.value, desc: tDesc.value.trim() || 'सुरुवातीचा जमा (ॲडव्हान्स)' }] : [];
-    state.trips.unshift({
-      id: Date.now(), date: tDate.value, veh: tVeh.value.trim().toUpperCase(),
-      party: tParty.value.trim(), route: tRoute.value.trim(), total: Number(tTotal.value), payments
-    });
-    const lastVeh = tVeh.value;
+    const payments = initPaid > 0 ? [{ date: tDate.value, amt: initPaid, mode: tMode.value, desc: tDesc.value.trim() || 'ॲडव्हान्स जमा' }] : [];
+    state.trips.unshift({ id: Date.now(), date: tDate.value, veh: tVeh.value.trim().toUpperCase(), party: tParty.value.trim(), route: tRoute.value.trim(), total: Number(tTotal.value), payments });
     document.getElementById('activeMonth').value = tDate.value.slice(0, 7);
-    e.target.reset();
-    document.getElementById('tDate').value = today;
-    document.getElementById('tVeh').value = lastVeh;
-    document.getElementById('tPaid').value = 0;
+    const v = tVeh.value; e.target.reset(); tDate.value = today; tVeh.value = v; tPaid.value = 0;
     await saveCloud();
   };
 
   window.openEditTrip = (id) => {
-    const t = state.trips.find(item => item.id === id);
-    if (!t) return;
-    document.getElementById('etId').value = t.id;
-    document.getElementById('etDate').value = t.date;
-    document.getElementById('etVeh').value = t.veh || '';
-    document.getElementById('etParty').value = t.party;
-    document.getElementById('etRoute').value = t.route;
-    document.getElementById('etTotal').value = t.total;
+    const t = state.trips.find(x => x.id === id); if (!t) return;
+    etId.value = t.id; etDate.value = t.date; etVeh.value = t.veh || ''; etParty.value = t.party; etRoute.value = t.route; etTotal.value = t.total;
     editTripModalObj.show();
   };
-
   window.saveEditTrip = async () => {
-    const id = Number(document.getElementById('etId').value);
-    const t = state.trips.find(item => item.id === id);
-    if (!t) return;
-    t.date = document.getElementById('etDate').value;
-    t.veh = document.getElementById('etVeh').value.trim().toUpperCase();
-    t.party = document.getElementById('etParty').value.trim();
-    t.route = document.getElementById('etRoute').value.trim();
-    t.total = Number(document.getElementById('etTotal').value);
-    editTripModalObj.hide();
-    await saveCloud();
+    const t = state.trips.find(x => x.id === Number(etId.value)); if (!t) return;
+    t.date = etDate.value; t.veh = etVeh.value.trim().toUpperCase(); t.party = etParty.value.trim(); t.route = etRoute.value.trim(); t.total = Number(etTotal.value);
+    editTripModalObj.hide(); await saveCloud();
   };
-
-  window.deleteTrip = async (id) => {
-    if (!confirm('ही खेप कायमची डिलीट करायची का?')) return;
-    state.trips = state.trips.filter(t => t.id !== id);
-    await saveCloud();
-  };
+  window.deleteTrip = async (id) => { if (confirm('ही खेप डिलीट करायची का?')) { state.trips = state.trips.filter(t => t.id !== id); await saveCloud(); } };
 
   window.openPayModal = (id) => {
-    const trip = state.trips.find(t => t.id === id);
-    const pending = trip.total - trip.payments.reduce((s, p) => s + p.amt, 0);
-    document.getElementById('mTripId').value = id;
-    document.getElementById('mTripInfo').innerText = `${trip.party} (${trip.route}) | येणे बाकी: ₹${pending}`;
-    document.getElementById('mDate').value = today;
-    document.getElementById('mAmt').value = pending;
-    document.getElementById('mDesc').value = '';
+    const t = state.trips.find(x => x.id === id);
+    const pend = t.total - t.payments.reduce((s, p) => s + p.amt, 0);
+    mTripId.value = id; mTripInfo.innerText = `${t.party} | येणे बाकी: ₹${pend}`; mDate.value = today; mAmt.value = pend; mDesc.value = '';
     payModalObj.show();
   };
-
   window.confirmPayment = async () => {
-    const id = Number(document.getElementById('mTripId').value);
-    const amt = Number(document.getElementById('mAmt').value);
-    if (!amt || amt <= 0) return;
-    const trip = state.trips.find(t => t.id === id);
-    trip.payments.push({ date: document.getElementById('mDate').value, amt, mode: document.getElementById('mMode').value, desc: document.getElementById('mDesc').value.trim() || 'हप्ता जमा' });
-    payModalObj.hide();
-    await saveCloud();
+    const t = state.trips.find(x => x.id === Number(mTripId.value)); const amt = Number(mAmt.value);
+    if (!t || !amt || amt <= 0) return;
+    t.payments.push({ date: mDate.value, amt, mode: mMode.value, desc: mDesc.value.trim() || 'हप्ता जमा' });
+    payModalObj.hide(); await saveCloud();
+  };
+  window.deletePaymentItem = async (tid, idx) => {
+    if (!confirm('ही जमा नोंद डिलीट करायची का?')) return;
+    state.trips.find(t => t.id === tid).payments.splice(idx, 1); await saveCloud();
   };
 
-  window.deletePaymentItem = async (tripId, payIdx) => {
-    if (!confirm('हा जमा पैसे व्यवहार डिलीट करायचा का?')) return;
-    const trip = state.trips.find(t => t.id === tripId);
-    if (!trip) return;
-    trip.payments.splice(payIdx, 1);
-    await saveCloud();
-  };
-
-  // ==================== खर्च: ADD / EDIT / DELETE ====================
+  // ==================== खर्च ====================
   document.getElementById('expForm').onsubmit = async (e) => {
     e.preventDefault();
-    state.expenses.unshift({
-      id: Date.now(), date: eDate.value, veh: eVeh.value.trim().toUpperCase(),
-      cat: eCat.value, note: eNote.value.trim(), amt: Number(eAmt.value)
-    });
-    const lastVeh = eVeh.value;
+    state.expenses.unshift({ id: Date.now(), date: eDate.value, veh: eVeh.value.trim().toUpperCase(), cat: eCat.value, note: eNote.value.trim(), amt: Number(eAmt.value) });
     document.getElementById('activeMonth').value = eDate.value.slice(0, 7);
-    e.target.reset();
-    document.getElementById('eDate').value = today;
-    document.getElementById('eVeh').value = lastVeh;
+    const v = eVeh.value; e.target.reset(); eDate.value = today; eVeh.value = v;
     await saveCloud();
   };
-
   window.openEditExp = (id) => {
-    const x = state.expenses.find(item => item.id === id);
-    if (!x) return;
-    document.getElementById('eeId').value = x.id;
-    document.getElementById('eeDate').value = x.date;
-    document.getElementById('eeVeh').value = x.veh || '';
-    document.getElementById('eeCat').value = x.cat;
-    document.getElementById('eeNote').value = x.note;
-    document.getElementById('eeAmt').value = x.amt;
+    const x = state.expenses.find(i => i.id === id); if (!x) return;
+    eeId.value = x.id; eeDate.value = x.date; eeVeh.value = x.veh || ''; eeCat.value = x.cat; eeNote.value = x.note; eeAmt.value = x.amt;
     editExpModalObj.show();
   };
-
   window.saveEditExp = async () => {
-    const id = Number(document.getElementById('eeId').value);
-    const x = state.expenses.find(item => item.id === id);
-    if (!x) return;
-    x.date = document.getElementById('eeDate').value;
-    x.veh = document.getElementById('eeVeh').value.trim().toUpperCase();
-    x.cat = document.getElementById('eeCat').value;
-    x.note = document.getElementById('eeNote').value.trim();
-    x.amt = Number(document.getElementById('eeAmt').value);
-    editExpModalObj.hide();
-    await saveCloud();
+    const x = state.expenses.find(i => i.id === Number(eeId.value)); if (!x) return;
+    x.date = eeDate.value; x.veh = eeVeh.value.trim().toUpperCase(); x.cat = eeCat.value; x.note = eeNote.value.trim(); x.amt = Number(eeAmt.value);
+    editExpModalObj.hide(); await saveCloud();
   };
+  window.deleteExp = async (id) => { if (confirm('हा खर्च डिलीट करायचा का?')) { state.expenses = state.expenses.filter(x => x.id !== id); await saveCloud(); } };
 
-  window.deleteExp = async (id) => {
-    if (!confirm('हा खर्च डिलीट करायचा का?')) return;
-    state.expenses = state.expenses.filter(x => x.id !== id);
-    await saveCloud();
-  };
-
-  // ==================== पार्टनर व्यवहार: ADD / EDIT / DELETE ====================
-  document.getElementById('partnerTxnForm').onsubmit = async (e) => {
-    e.preventDefault();
-    state.partnerTxns.unshift({ id: Date.now(), date: wDate.value, partnerKey: wPartner.value, type: wType.value, amt: Number(wAmt.value), desc: wDesc.value, isAuto: false });
-    document.getElementById('activeMonth').value = wDate.value.slice(0, 7);
-    e.target.reset();
-    document.getElementById('wDate').value = today;
-    await saveCloud();
-  };
-
-  window.openEditPartnerTxn = (id) => {
-    const w = state.partnerTxns.find(item => item.id === id);
-    if (!w) return;
-    document.getElementById('epPartner').innerHTML = `<option value="p1">${state.partners.p1}</option><option value="p2">${state.partners.p2}</option>`;
-    document.getElementById('epId').value = w.id;
-    document.getElementById('epDate').value = w.date;
-    document.getElementById('epPartner').value = w.partnerKey;
-    document.getElementById('epType').value = w.type === 'carry_credit' ? 'repay' : w.type;
-    document.getElementById('epAmt').value = w.amt;
-    document.getElementById('epDesc').value = w.desc;
-    editPartnerModalObj.show();
-  };
-
-  window.saveEditPartnerTxn = async () => {
-    const id = Number(document.getElementById('epId').value);
-    const w = state.partnerTxns.find(item => item.id === id);
-    if (!w) return;
-    w.date = document.getElementById('epDate').value;
-    w.partnerKey = document.getElementById('epPartner').value;
-    w.type = document.getElementById('epType').value;
-    w.amt = Number(document.getElementById('epAmt').value);
-    w.desc = document.getElementById('epDesc').value.trim();
-    editPartnerModalObj.hide();
-    await saveCloud();
-  };
-
-  window.deletePartnerTxn = async (id) => {
-    if (!confirm('हा पार्टनर व्यवहार डिलीट करायचा का?')) return;
-    state.partnerTxns = state.partnerTxns.filter(w => w.id !== id);
-    await saveCloud();
-  };
-
-  // ==================== ड्रायव्हर पगार व उचल: ADD / DELETE ====================
+  // ==================== ड्रायव्हर ====================
   document.getElementById('driverForm').onsubmit = async (e) => {
     e.preventDefault();
-    state.drivers.push({
-      id: Date.now(),
-      name: dName.value.trim(),
-      salary: Number(dSalary.value),
-      veh: dVeh.value.trim().toUpperCase()
-    });
-    e.target.reset();
-    await saveCloud();
+    state.drivers.push({ id: Date.now(), name: dName.value.trim(), salary: Number(dSalary.value), veh: dVeh.value.trim().toUpperCase() });
+    e.target.reset(); await saveCloud();
   };
-
-  window.deleteDriver = async (id) => {
-    if (!confirm('हा ड्रायव्हर यादीतून काढायचा का? (त्याच्या जुन्या नोंदी राहतील)')) return;
-    state.drivers = state.drivers.filter(d => d.id !== id);
-    await saveCloud();
-  };
+  window.deleteDriver = async (id) => { if (confirm('ड्रायव्हर यादीतून काढायचा का?')) { state.drivers = state.drivers.filter(d => d.id !== id); await saveCloud(); } };
 
   document.getElementById('driverTxnForm').onsubmit = async (e) => {
     e.preventDefault();
-    const driverId = Number(dtDriver.value);
-    if (!driverId) { alert('कृपया आधी ड्रायव्हर निवडा.'); return; }
-    state.driverTxns.unshift({
-      id: Date.now(),
-      driverId,
-      date: dtDate.value,
-      amt: Number(dtAmt.value),
-      mode: dtMode.value,
-      note: dtNote.value.trim()
-    });
+    const did = Number(dtDriver.value); if (!did) { alert('आधी ड्रायव्हर निवडा.'); return; }
+    state.driverTxns.unshift({ id: Date.now(), driverId: did, date: dtDate.value, amt: Number(dtAmt.value), mode: dtMode.value, note: dtNote.value.trim() });
     document.getElementById('activeMonth').value = dtDate.value.slice(0, 7);
-    e.target.reset();
-    document.getElementById('dtDate').value = today;
-    await saveCloud();
+    e.target.reset(); dtDate.value = today; await saveCloud();
   };
+  window.deleteDriverTxn = async (id) => { if (confirm('ही नोंद डिलीट करायची का?')) { state.driverTxns = state.driverTxns.filter(x => x.id !== id); await saveCloud(); } };
 
-  window.deleteDriverTxn = async (id) => {
-    if (!confirm('ही ड्रायव्हर उचल/पगार नोंद डिलीट करायची का?')) return;
-    state.driverTxns = state.driverTxns.filter(dt => dt.id !== id);
-    await saveCloud();
-  };
-
-  // ==================== डम्पर बचत / भविष्य निधी: ADD / DELETE ====================
+  // ==================== गाडी बचत ====================
   document.getElementById('savingForm').onsubmit = async (e) => {
     e.preventDefault();
-    state.dumperSavings.unshift({
-      id: Date.now(),
-      date: sDate.value,
-      type: sType.value, // 'deposit' | 'use'
-      amt: Number(sAmt.value),
-      forMonth: sForMonth.value || sDate.value.slice(0, 7),
-      note: sNote.value.trim()
+    state.dumperSavings.unshift({ id: Date.now(), date: sDate.value, type: sType.value, amt: Number(sAmt.value), forMonth: sForMonth.value || sDate.value.slice(0, 7), note: sNote.value.trim() });
+    e.target.reset(); sDate.value = today; sForMonth.value = getActiveMonth(); await saveCloud();
+  };
+  window.deleteSaving = async (id) => { if (confirm('ही बचत नोंद डिलीट करायची का?')) { state.dumperSavings = state.dumperSavings.filter(x => x.id !== id); await saveCloud(); } };
+
+  // ==================== पार्टनरला पैसे दिले ====================
+  window.openPartnerPayModal = (pKey, pendingAmt) => {
+    ppKey.value = pKey;
+    ppInfo.innerText = `${state.partners[pKey]} — ${formatMonthLabel(getActiveMonth())} चे देणे बाकी: ₹${pendingAmt}`;
+    ppDate.value = today;
+    ppAmt.value = pendingAmt > 0 ? pendingAmt : '';
+    ppNote.value = `${formatMonthLabel(getActiveMonth())} नफ्याचा हिस्सा`;
+    partnerPayModalObj.show();
+  };
+  window.confirmPartnerPay = async () => {
+    const amt = Number(ppAmt.value); if (!amt || amt <= 0) return;
+    state.partnerPayouts.unshift({
+      id: Date.now(), month: getActiveMonth(), partnerKey: ppKey.value,
+      date: ppDate.value, amt, mode: ppMode.value, note: ppNote.value.trim() || 'नफ्याचा हिस्सा दिला'
     });
-    e.target.reset();
-    document.getElementById('sDate').value = today;
-    document.getElementById('sForMonth').value = getActiveMonth();
-    await saveCloud();
+    partnerPayModalObj.hide(); await saveCloud();
   };
-
-  window.deleteSaving = async (id) => {
-    if (!confirm('ही बचत/वापर नोंद डिलीट करायची का?')) return;
-    state.dumperSavings = state.dumperSavings.filter(sv => sv.id !== id);
-    await saveCloud();
-  };
-
-  function getNextMonth(ym) {
-    let [y, m] = ym.split('-').map(Number);
-    m += 1; if (m > 12) { m = 1; y += 1; }
-    return `${y}-${String(m).padStart(2, '0')}`;
-  }
-
-  window.saveMonthlySettlement = async (month, p1Net, p2Net) => {
-    if (state.settlements.find(s => s.month === month)) return;
-    const nextMonth = getNextMonth(month);
-    const nextMonthDate = `${nextMonth}-01`;
-    let logs = [];
-
-    [['p1', p1Net], ['p2', p2Net]].forEach(([key, net]) => {
-      if (net !== 0) {
-        state.partnerTxns.unshift({
-          id: Date.now() + (key === 'p1' ? 1 : 2),
-          date: nextMonthDate,
-          partnerKey: key,
-          type: net < 0 ? 'withdraw' : 'carry_credit',
-          amt: Math.abs(net),
-          desc: net < 0 ? `ऑटो कॅरी-फॉरवर्ड: ${formatMonthLabel(month)} मधील जास्त घेतलेले पैसे बाकी` : `ऑटो कॅरी-फॉरवर्ड: ${formatMonthLabel(month)} चा बाकी नफा हिस्सा`,
-          isAuto: true
-        });
-        logs.push(`${state.partners[key]}: ${net < 0 ? 'येणे बाकी ₹' + Math.abs(net) : 'देणे बाकी ₹' + net} -> ${nextMonth}`);
-      }
-    });
-
-    state.settlements.unshift({ id: Date.now(), month, nextMonth, p1Net, p2Net, lockedAt: today, autoNote: logs.join(' | ') || 'हिशोब पूर्ण क्लिअर' });
-    await saveCloud();
-  };
-
-  // Partner settlement payout add karnyasathi
-  window.addPartnerPayout = async (settlementId, pKey) => {
-    const s = state.settlements.find(item => item.id === settlementId);
-    if (!s) return;
-    if (!s.payouts) s.payouts = { p1: [], p2: [] };
-
-    const targetAmt = Math.abs(pKey === 'p1' ? s.p1Net : s.p2Net);
-    const alreadyPaid = (s.payouts[pKey] || []).reduce((sum, p) => sum + p.amt, 0);
-    const pending = targetAmt - alreadyPaid;
-
-    const amtStr = prompt(`${state.partners[pKey]} ला किती पैसे दिले? (बाकी: ₹${pending})`, pending);
-    if (!amtStr) return;
-    const amt = Number(amtStr);
-    if (!amt || amt <= 0) return;
-
-    const mode = prompt('कसे दिले? (उदा. रोख / UPI / बँक)', 'रोख (Cash)') || 'रोख (Cash)';
-    const note = prompt('तपशील (ऐच्छिक):', `${formatMonthLabel(s.month)} हिशोब चुकता`) || 'हिशोब दिला';
-    const payDate = prompt('तारीख (YYYY-MM-DD):', today) || today;
-
-    s.payouts[pKey].push({ date: payDate, amt, mode, note });
-    await saveCloud();
-  };
-
-  // Partner settlement payout delete karnyasathi
-  window.deletePartnerPayout = async (settlementId, pKey, idx) => {
+  window.deletePartnerPay = async (id) => {
     if (!confirm('ही पेमेंट नोंद डिलीट करायची का?')) return;
-    const s = state.settlements.find(item => item.id === settlementId);
-    if (!s || !s.payouts || !s.payouts[pKey]) return;
-    s.payouts[pKey].splice(idx, 1);
-    await saveCloud();
+    state.partnerPayouts = state.partnerPayouts.filter(x => x.id !== id); await saveCloud();
   };
 
-  // ==================== MONTH-WISE EXCEL & PDF EXPORT ====================
+  // ==================== EXCEL & PDF रिपोर्ट ====================
   window.exportMonthExcel = () => {
-    const m = getActiveMonth();
-    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    let rows = [];
-
-    rows.push([`डम्पर पार्टनरशिप मासिक रिपोर्ट - ${formatMonthLabel(m)} (${m})`]);
-    rows.push([]);
-    rows.push(['१. या महिन्यातील खेप आणि जमा तपशील']);
-    rows.push(['तारीख', 'गाडी नं.', 'पार्टी / साईट', 'कुठून ते कुठे', 'ठरलेले भाडे (₹)', 'एकूण जमा (₹)', 'येणे बाकी (₹)', 'जमा हिस्ट्री तपशील']);
-
-    state.trips.filter(t => t.date.startsWith(m)).forEach(t => {
-      const paid = t.payments.reduce((s, p) => s + p.amt, 0);
-      const hist = t.payments.map(p => `${p.date}: ₹${p.amt} (${p.mode} - ${p.desc})`).join(' | ');
-      rows.push([t.date, t.veh || '-', t.party, t.route, t.total, paid, t.total - paid, hist]);
-    });
-
-    rows.push([]);
-    rows.push(['२. या महिन्याचा खर्च तपशील']);
-    rows.push(['तारीख', 'गाडी नं.', 'खर्चाचा प्रकार', 'तपशील', 'रक्कम (₹)']);
-    state.expenses.filter(e => e.date.startsWith(m)).forEach(e => rows.push([e.date, e.veh || '-', e.cat, e.note, e.amt]));
-
-    rows.push([]);
-    rows.push(['३. या महिन्याचे पार्टनर पैसे व्यवहार']);
-    rows.push(['तारीख', 'पार्टनर नाव', 'व्यवहार प्रकार', 'रक्कम (₹)', 'तपशील']);
-    state.partnerTxns.filter(w => w.date.startsWith(m)).forEach(w => {
-      rows.push([w.date, state.partners[w.partnerKey], w.type === 'withdraw' ? 'घेतले / दिले (-)' : 'जमा / कॅरी-फॉरवर्ड (+)', w.amt, w.desc]);
-    });
-
-    rows.push([]);
-    rows.push(['४. या महिन्यातील ड्रायव्हर उचल / पगार']);
-    rows.push(['तारीख', 'ड्रायव्हर', 'मोड', 'रक्कम (₹)', 'तपशील']);
-    state.driverTxns.filter(dt => dt.date.startsWith(m)).forEach(dt => {
-      const drv = state.drivers.find(d => d.id === dt.driverId);
-      rows.push([dt.date, drv ? drv.name : '-', dt.mode, dt.amt, dt.note]);
-    });
-
-    const csvContent = '\uFEFF' + rows.map(r => r.map(esc).join(',')).join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `Dumper_Hisheb_${m}.csv`;
-    link.click();
+    const m = getActiveMonth(); const t = calcMonthTotals(m);
+    const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    let rows = [[`डम्पर मासिक हिशोब - ${formatMonthLabel(m)} (${m})`], [], ['एकूण जमा', t.received, 'खर्च', t.expSum, 'ड्रायव्हर पगार', t.drvPaid, 'गाडी बचत', t.savDep, 'निव्वळ नफा', t.netProfit, 'प्रत्येकी ५०%', t.halfShare], []];
+    rows.push(['१. खेप व जमा'], ['तारीख', 'गाडी', 'पार्टी', 'मार्ग', 'ठरलेले', 'जमा', 'बाकी']);
+    t.mTrips.forEach(x => { const ps = x.payments.reduce((s, p) => s + p.amt, 0); rows.push([x.date, x.veh || '-', x.party, x.route, x.total, ps, x.total - ps]); });
+    rows.push([], ['२. खर्च'], ['तारीख', 'गाडी', 'प्रकार', 'तपशील', 'रक्कम']);
+    t.mExps.forEach(x => rows.push([x.date, x.veh || '-', x.cat, x.note, x.amt]));
+    rows.push([], ['३. ड्रायव्हर पगार'], ['तारीख', 'ड्रायव्हर', 'मोड', 'तपशील', 'रक्कम']);
+    t.mDrvTxns.forEach(x => { const d = state.drivers.find(i => i.id === x.driverId); rows.push([x.date, d ? d.name : '-', x.mode, x.note, x.amt]); });
+    const csv = '\uFEFF' + rows.map(r => r.map(esc).join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `Dumper_Hisheb_${m}.csv`; a.click();
   };
 
-  // window.exportMonthPDF = () => {
-  //   const m = getActiveMonth();
-  //   const mTrips = state.trips.filter(t => t.date.startsWith(m));
-  //   const mExps = state.expenses.filter(e => e.date.startsWith(m));
-  //   const mTxns = state.partnerTxns.filter(w => w.date.startsWith(m));
-
-  //   let billed = 0, received = 0, pending = 0, expSum = 0;
-  //   mTrips.forEach(t => {
-  //     billed += t.total;
-  //     pending += (t.total - t.payments.reduce((s, p) => s + p.amt, 0));
-  //   });
-  //   state.trips.forEach(t => t.payments.forEach(p => { if (p.date.startsWith(m)) received += p.amt; }));
-  //   mExps.forEach(e => expSum += e.amt);
-
-  //   const win = window.open('', '_blank');
-  //   win.document.write(`
-  //     <html lang="mr">
-  //     <head>
-  //       <meta charset="UTF-8">
-  //       <title>डम्पर मासिक रिपोर्ट - ${m}</title>
-  //       <style>
-  //         body { font-family: system-ui, sans-serif; padding: 20px; color: #222; font-size: 13px; }
-  //         .summary { display: flex; gap: 12px; margin: 12px 0 20px; border: 1px solid #ccc; padding: 10px; background: #f9f9f9; }
-  //         .summary div { flex: 1; }
-  //         table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-  //         th, td { border: 1px solid #999; padding: 6px 8px; text-align: left; }
-  //         th { background: #eee; }
-  //         @media print { button { display: none; } }
-  //       </style>
-  //     </head>
-  //     <body>
-  //       <button onclick="window.print()" style="padding:8px 16px; font-weight:bold; margin-bottom:12px;">🖨️ PDF सेव्ह / प्रिंट करा</button>
-  //       <h2>🚛 डम्पर पार्टनरशिप मासिक रिपोर्ट — ${formatMonthLabel(m)} (${m})</h2>
-  //       <div class="summary">
-  //         <div><small>खेपा / ठरलेले भाडे</small><br><b>${mTrips.length} / ₹${billed}</b></div>
-  //         <div><small>या महिन्यात जमा</small><br><b>₹${received}</b></div>
-  //         <div><small>येणे बाकी</small><br><b>₹${pending}</b></div>
-  //         <div><small>एकूण खर्च</small><br><b>₹${expSum}</b></div>
-  //         <div><small>निव्वळ नफा</small><br><b>₹${received - expSum}</b></div>
-  //       </div>
-  //       <h3>१. खेप आणि जमा (${formatMonthLabel(m)})</h3>
-  //       <table>
-  //         <thead><tr><th>तारीख</th><th>गाडी</th><th>पार्टी</th><th>मार्ग</th><th>ठरलेले</th><th>जमा</th><th>बाकी</th></tr></thead>
-  //         <tbody>${mTrips.map(t => {
-  //           const pSum = t.payments.reduce((s, p) => s + p.amt, 0);
-  //           return `<tr><td>${t.date}</td><td>${t.veh || '-'}</td><td>${t.party}</td><td>${t.route}</td><td>₹${t.total}</td><td>₹${pSum}</td><td>₹${t.total - pSum}</td></tr>`;
-  //         }).join('') || '<tr><td colspan="7">नोंद नाही.</td></tr>'}</tbody>
-  //       </table>
-  //       <h3>२. खर्च (${formatMonthLabel(m)})</h3>
-  //       <table>
-  //         <thead><tr><th>तारीख</th><th>गाडी</th><th>प्रकार</th><th>तपशील</th><th>रक्कम</th></tr></thead>
-  //         <tbody>${mExps.map(e => `<tr><td>${e.date}</td><td>${e.veh || '-'}</td><td>${e.cat}</td><td>${e.note}</td><td>₹${e.amt}</td></tr>`).join('') || '<tr><td colspan="5">नोंद नाही.</td></tr>'}</tbody>
-  //       </table>
-  //       <h3>३. पार्टनर व्यवहार (${formatMonthLabel(m)})</h3>
-  //       <table>
-  //         <thead><tr><th>तारीख</th><th>पार्टनर</th><th>प्रकार</th><th>रक्कम</th><th>तपशील</th></tr></thead>
-  //         <tbody>${mTxns.map(w => `<tr><td>${w.date}</td><td>${state.partners[w.partnerKey]}</td><td>${w.type === 'withdraw' ? 'घेतले (-)' : 'जमा (+)'}</td><td>₹${w.amt}</td><td>${w.desc}</td></tr>`).join('') || '<tr><td colspan="5">नोंद नाही.</td></tr>'}</tbody>
-  //       </table>
-  //     </body>
-  //     </html>
-  //   `);
-  //   win.document.close();
-  // };
-
-  // ==================== COMPLETE A-TO-Z MONTHLY PDF REPORT ====================
   window.exportMonthPDF = () => {
-    const m = getActiveMonth();
-    const mLabel = formatMonthLabel(m);
+    const m = getActiveMonth(); const ml = formatMonthLabel(m); const t = calcMonthTotals(m);
+    const mPays = state.partnerPayouts.filter(pp => pp.month === m);
+    let savIn = 0, savOut = 0; state.dumperSavings.forEach(s => s.type === 'deposit' ? savIn += s.amt : savOut += s.amt);
 
-    // 1. Month-wise Data Filter
-    const mTrips = state.trips.filter(t => t.date.startsWith(m));
-    const mExps = state.expenses.filter(e => e.date.startsWith(m));
-    const mPartnerTxns = state.partnerTxns.filter(w => w.date.startsWith(m));
-    const mDrvTxns = state.driverTxns.filter(dt => dt.date.startsWith(m));
-    const mSavings = state.dumperSavings.filter(sv => (sv.forMonth === m || sv.date.startsWith(m)));
-    const settlement = state.settlements.find(s => s.month === m);
-
-    // 2. Totals Calculation
-    let billed = 0, pending = 0, received = 0, expSum = 0;
-    mTrips.forEach(t => {
-      billed += t.total;
-      const pSum = t.payments.reduce((s, p) => s + p.amt, 0);
-      pending += (t.total - pSum);
-    });
-    state.trips.forEach(t => t.payments.forEach(p => { if (p.date.startsWith(m)) received += p.amt; }));
-    mExps.forEach(e => expSum += e.amt);
-
-    const netProfit = received - expSum;
-    const halfShare = netProfit / 2;
-
-    // 3. Partner 50-50 Calc
-    let p1Adj = 0, p2Adj = 0;
-    mPartnerTxns.forEach(tx => {
-      const d = tx.type === 'withdraw' ? -tx.amt : tx.amt;
-      if (tx.partnerKey === 'p1') p1Adj += d; else p2Adj += d;
-    });
-    const p1Net = halfShare + p1Adj;
-    const p2Net = halfShare + p2Adj;
-
-    // Partner Payout Status (If Locked)
-    let payoutHtml = '';
-    if (settlement) {
-      const payouts = settlement.payouts || { p1: [], p2: [] };
-      const buildPayoutRow = (key, netAmt) => {
-        const pName = state.partners[key];
-        const absAmt = Math.abs(netAmt);
-        const list = payouts[key] || [];
-        const paidSum = list.reduce((s, x) => s + x.amt, 0);
-        const rem = absAmt - paidSum;
-        const typeLbl = netAmt >= 0 ? 'देणे' : 'घेणे';
-        const status = rem <= 0 ? '✅ पूर्ण दिले/मिळाले' : `⏳ बाकी: ₹${rem}`;
-        const hist = list.length
-          ? list.map(x => `• ${x.date}: ₹${x.amt} (${x.mode}) - ${x.note}`).join('<br>')
-          : 'अजून पेमेंट नोंदवलेले नाही.';
-        return `<tr>
-          <td><b>${pName}</b></td>
-          <td>${typeLbl}: ₹${absAmt}</td>
-          <td>₹${paidSum}</td>
-          <td><b>${status}</b></td>
-          <td style="font-size:11px;">${hist}</td>
-        </tr>`;
-      };
-      payoutHtml = `
-        <div class="sub-title">अंतिम पेमेंट स्थिती (लॉक तारीख: ${settlement.lockedAt})</div>
-        <table>
-          <thead><tr><th>पार्टनर</th><th>अंतिम रक्कम</th><th>दिले/मिळाले</th><th>स्थिती / बाकी</th><th>कधी व कसे दिले (तपशील)</th></tr></thead>
-          <tbody>
-            ${buildPayoutRow('p1', settlement.p1Net)}
-            ${buildPayoutRow('p2', settlement.p2Net)}
-          </tbody>
-        </table>`;
-    }
-
-    // 4. Driver Totals
-    const totalDrvPaidThisMonth = mDrvTxns.reduce((s, dt) => s + dt.amt, 0);
-
-    // 5. All-time Dumper Savings Balance
-    let allSavIn = 0, allSavOut = 0;
-    state.dumperSavings.forEach(sv => {
-      if (sv.type === 'deposit') allSavIn += sv.amt;
-      else allSavOut += sv.amt;
-    });
-    const allSavBal = allSavIn - allSavOut;
+    const buildP = (k) => {
+      const list = mPays.filter(x => x.partnerKey === k);
+      const paid = list.reduce((s, x) => s + x.amt, 0);
+      const rem = t.halfShare - paid;
+      const hist = list.length ? list.map(x => `• ${x.date}: ₹${x.amt} (${x.mode}) - ${x.note}`).join('<br>') : 'अजून दिले नाहीत';
+      return `<tr><td><b>${state.partners[k]}</b></td><td>₹${t.halfShare}</td><td>₹${paid}</td><td><b>${rem <= 0 ? 'पूर्ण दिले ✓' : 'बाकी: ₹' + rem}</b></td><td style="font-size:11px;">${hist}</td></tr>`;
+    };
 
     const win = window.open('', '_blank');
-    win.document.write(`
-      <html lang="mr">
-      <head>
-        <meta charset="UTF-8">
-        <title>डम्पर मासिक संपूर्ण रिपोर्ट - ${m}</title>
-        <style>
-          body { font-family: system-ui, -apple-system, sans-serif; padding: 18px; color: #111; font-size: 12px; line-height: 1.4; }
-          .header { border-bottom: 2px solid #0d6efd; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-          .header h2 { margin: 0; color: #0d6efd; font-size: 18px; }
-          .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
-          .box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; background: #f8fafc; text-align: center; }
-          .box small { color: #555; font-size: 11px; display: block; }
-          .box b { font-size: 14px; }
-          h3 { background: #e9ecef; padding: 5px 8px; border-left: 4px solid #0d6efd; font-size: 13px; margin: 16px 0 6px 0; }
-          .sub-title { font-weight: bold; font-size: 12px; margin: 8px 0 4px 0; color: #333; }
-          table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 11.5px; }
-          th, td { border: 1px solid #999; padding: 5px 6px; text-align: left; vertical-align: top; }
-          th { background: #f1f5f9; font-weight: bold; }
-          .text-right { text-align: right; }
-          .total-row { background: #f8fafc; font-weight: bold; }
-          .green { color: #15803d; }
-          .red { color: #b91c1c; }
-          .footer { margin-top: 24px; padding-top: 8px; border-top: 1px dashed #999; display: flex; justify-content: space-between; font-size: 11px; color: #555; }
-          @media print {
-            button.print-btn { display: none; }
-            body { padding: 0; }
-            h3 { page-break-after: avoid; }
-            table { page-break-inside: auto; }
-            tr { page-break-inside: avoid; }
-          }
-        </style>
-      </head>
-      <body>
-        <button class="print-btn" onclick="window.print()" style="padding:8px 18px; background:#0d6efd; color:#fff; border:none; border-radius:5px; font-weight:bold; cursor:pointer; margin-bottom:12px;">
-          🖨️ PDF सेव्ह / प्रिंट करा
-        </button>
-
-        <div class="header">
-          <div>
-            <h2>🚛 डम्पर पार्टनरशिप मासिक संपूर्ण रिपोर्ट</h2>
-            <div>महिना: <b>${mLabel} (${m})</b> | पार्टनर: <b>${state.partners.p1}</b> व <b>${state.partners.p2}</b></div>
-          </div>
-          <div style="text-align:right; font-size:11px; color:#555;">
-            रिपोर्ट तारीख: ${today}<br>
-            स्थिती: <b>${settlement ? '🔒 लॉक केलेला' : 'चालू / ओपन'}</b>
-          </div>
-        </div>
-
-        <!-- सारांश -->
-        <div class="summary-grid">
-          <div class="box"><small>एकूण खेपा / भाडे</small><b>${mTrips.length} / ₹${billed}</b></div>
-          <div class="box"><small>या महिन्यात जमा</small><b class="green">₹${received}</b></div>
-          <div class="box"><small>पार्टी येणे बाकी</small><b class="red">₹${pending}</b></div>
-          <div class="box"><small>एकूण खर्च</small><b class="red">₹${expSum}</b></div>
-          <div class="box"><small>निव्वळ नफा (जमा - खर्च)</small><b class="green">₹${netProfit}</b></div>
-          <div class="box"><small>प्रत्येकी ५०% हिस्सा</small><b>₹${halfShare}</b></div>
-          <div class="box"><small>ड्रायव्हरला दिले (या महिन्यात)</small><b>₹${totalDrvPaidThisMonth}</b></div>
-          <div class="box"><small>एकूण शिल्लक डम्पर बचत</small><b style="color:#6f42c1;">₹${allSavBal}</b></div>
-        </div>
-
-        <!-- १. खेप आणि जमा -->
-        <h3>१. खेप आणि जमा तपशील (${mTrips.length} खेपा)</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>तारीख</th><th>गाडी नं.</th><th>पार्टी व मार्ग</th>
-              <th class="text-right">ठरलेले</th><th class="text-right">जमा</th><th class="text-right">बाकी</th>
-              <th>जमा हिस्ट्री (कधी / कसे / तपशील)</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${mTrips.length ? mTrips.map(t => {
-              const pSum = t.payments.reduce((s, p) => s + p.amt, 0);
-              const pend = t.total - pSum;
-              const pHist = t.payments.length
-                ? t.payments.map(p => `• <b>${p.date}</b>: ₹${p.amt} (${p.mode}) - ${p.desc}`).join('<br>')
-                : 'अजून जमा नाही';
-              return `<tr>
-                <td>${t.date}</td>
-                <td>${t.veh || '-'}</td>
-                <td><b>${t.party}</b><br><small>${t.route}</small></td>
-                <td class="text-right">₹${t.total}</td>
-                <td class="text-right green">₹${pSum}</td>
-                <td class="text-right ${pend > 0 ? 'red' : 'green'}">${pend > 0 ? '₹' + pend : 'पूर्ण ✓'}</td>
-                <td style="font-size:11px;">${pHist}</td>
-              </tr>`;
-            }).join('') : '<tr><td colspan="7">या महिन्यात खेपा नाहीत.</td></tr>'}
-            <tr class="total-row">
-              <td colspan="3">एकूण</td>
-              <td class="text-right">₹${billed}</td>
-              <td class="text-right green">₹${received}</td>
-              <td class="text-right red">₹${pending}</td>
-              <td>(या महिन्यात जमा झालेली एकूण रक्कम: ₹${received})</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <!-- २. खर्च -->
-        <h3>२. खर्च तपशील (${mExps.length} नोंदी)</h3>
-        <table>
-          <thead><tr><th>तारीख</th><th>गाडी नं.</th><th>खर्चाचा प्रकार</th><th>तपशील</th><th class="text-right">रक्कम</th></tr></thead>
-          <tbody>
-            ${mExps.length ? mExps.map(e => `<tr>
-              <td>${e.date}</td><td>${e.veh || '-'}</td><td>${e.cat}</td><td>${e.note}</td><td class="text-right red">₹${e.amt}</td>
-            </tr>`).join('') : '<tr><td colspan="5">या महिन्यात खर्च नाही.</td></tr>'}
-            <tr class="total-row">
-              <td colspan="4">एकूण खर्च</td>
-              <td class="text-right red">₹${expSum}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <!-- ३. पार्टनर ५०-५० हिशोब -->
-        <h3>३. पार्टनर ५०-५० हिशोब व व्यवहार</h3>
-        <table>
-          <thead><tr><th>पार्टनर नाव</th><th class="text-right">५०% नफा हिस्सा</th><th class="text-right">महिना व्यवहार (+/-)</th><th class="text-right">अंतिम हिशोब</th></tr></thead>
-          <tbody>
-            <tr>
-              <td><b>${state.partners.p1}</b></td>
-              <td class="text-right">₹${halfShare}</td>
-              <td class="text-right">${p1Adj >= 0 ? '+₹' + p1Adj : '-₹' + Math.abs(p1Adj)}</td>
-              <td class="text-right ${p1Net >= 0 ? 'green' : 'red'}"><b>${p1Net >= 0 ? 'देणे: ₹' + p1Net : 'येणे बाकी: ₹' + Math.abs(p1Net)}</b></td>
-            </tr>
-            <tr>
-              <td><b>${state.partners.p2}</b></td>
-              <td class="text-right">₹${halfShare}</td>
-              <td class="text-right">${p2Adj >= 0 ? '+₹' + p2Adj : '-₹' + Math.abs(p2Adj)}</td>
-              <td class="text-right ${p2Net >= 0 ? 'green' : 'red'}"><b>${p2Net >= 0 ? 'देणे: ₹' + p2Net : 'येणे बाकी: ₹' + Math.abs(p2Net)}</b></td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div class="sub-title">या महिन्यातील पार्टनर व्यवहार (घेतले / परत जमा / कॅरी-फॉरवर्ड)</div>
-        <table>
-          <thead><tr><th>तारीख</th><th>पार्टनर</th><th>प्रकार</th><th>तपशील</th><th class="text-right">रक्कम</th></tr></thead>
-          <tbody>
-            ${mPartnerTxns.length ? mPartnerTxns.map(w => `<tr>
-              <td>${w.date}</td><td>${state.partners[w.partnerKey]}</td>
-              <td>${w.type === 'withdraw' ? 'घेतले / दिले (-)' : 'जमा / कॅरी-फॉरवर्ड (+)'}</td>
-              <td>${w.desc}</td>
-              <td class="text-right ${w.type === 'withdraw' ? 'red' : 'green'}">${w.type === 'withdraw' ? '-' : '+'}₹${w.amt}</td>
-            </tr>`).join('') : '<tr><td colspan="5">या महिन्यात पार्टनर व्यवहार नाहीत.</td></tr>'}
-          </tbody>
-        </table>
-        ${payoutHtml}
-
-        <!-- ४. ड्रायव्हर पगार व उचल -->
-        <h3>४. ड्रायव्हर पगार व उचल तपशील</h3>
-        <table>
-          <thead><tr><th>ड्रायव्हर नाव</th><th>गाडी नं.</th><th class="text-right">मासिक पगार</th><th class="text-right">या महिन्यात दिले</th><th class="text-right">देणे बाकी</th></tr></thead>
-          <tbody>
-            ${state.drivers.length ? state.drivers.map(d => {
-              const paid = mDrvTxns.filter(dt => dt.driverId === d.id).reduce((s, dt) => s + dt.amt, 0);
-              const pend = d.salary - paid;
-              return `<tr>
-                <td><b>${d.name}</b></td><td>${d.veh || '-'}</td>
-                <td class="text-right">₹${d.salary}</td>
-                <td class="text-right">₹${paid}</td>
-                <td class="text-right ${pend > 0 ? 'red' : 'green'}"><b>${pend > 0 ? 'बाकी: ₹' + pend : (pend < 0 ? 'जास्त: ₹' + Math.abs(pend) : 'पूर्ण दिले ✓')}</b></td>
-              </tr>`;
-            }).join('') : '<tr><td colspan="5">ड्रायव्हर नोंदवलेले नाहीत.</td></tr>'}
-          </tbody>
-        </table>
-
-        <div class="sub-title">ड्रायव्हर उचल / पगार हिस्ट्री (${mLabel})</div>
-        <table>
-          <thead><tr><th>तारीख</th><th>ड्रायव्हर</th><th>मोड</th><th>तपशील</th><th class="text-right">रक्कम</th></tr></thead>
-          <tbody>
-            ${mDrvTxns.length ? mDrvTxns.map(dt => {
-              const drv = state.drivers.find(d => d.id === dt.driverId);
-              return `<tr><td>${dt.date}</td><td>${drv ? drv.name : '-'}</td><td>${dt.mode}</td><td>${dt.note}</td><td class="text-right red">₹${dt.amt}</td></tr>`;
-            }).join('') : '<tr><td colspan="5">या महिन्यात उचल/पगार नोंद नाही.</td></tr>'}
-          </tbody>
-        </table>
-
-        <!-- ५. डम्पर बचत -->
-        <h3>५. डम्पर बचत / भविष्य निधी (या महिन्याची नोंद व एकूण शिल्लक)</h3>
-        <table>
-          <thead><tr><th>तारीख</th><th>प्रकार</th><th>महिन्यासाठी</th><th>तपशील</th><th class="text-right">रक्कम</th></tr></thead>
-          <tbody>
-            ${mSavings.length ? mSavings.map(sv => `<tr>
-              <td>${sv.date}</td>
-              <td>${sv.type === 'deposit' ? 'बचत जमा (+)' : 'वापरले (-)'}</td>
-              <td>${sv.forMonth || '-'}</td>
-              <td>${sv.note}</td>
-              <td class="text-right ${sv.type === 'deposit' ? 'green' : 'red'}">${sv.type === 'deposit' ? '+' : '-'}₹${sv.amt}</td>
-            </tr>`).join('') : '<tr><td colspan="5">या महिन्यात बचत नोंद नाही.</td></tr>'}
-            <tr class="total-row">
-              <td colspan="4">सर्व महिन्यांची एकूण शिल्लक बचत (Total जमा: ₹${allSavIn} | वापरले: ₹${allSavOut})</td>
-              <td class="text-right" style="color:#6f42c1;">₹${allSavBal}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div class="footer">
-          <div>सही (${state.partners.p1}): ___________________</div>
-          <div>सही (${state.partners.p2}): ___________________</div>
-        </div>
-      </body>
-      </html>
-    `);
+    win.document.write(`<html lang="mr"><head><meta charset="UTF-8"><title>रिपोर्ट ${m}</title>
+      <style>body{font-family:system-ui,sans-serif;padding:18px;font-size:12px;}h2{margin:0 0 8px;color:#0d6efd;}h3{background:#eee;padding:4px 8px;margin:14px 0 6px;border-left:4px solid #0d6efd;font-size:13px;}table{width:100%;border-collapse:collapse;margin-bottom:10px;}th,td{border:1px solid #999;padding:5px;text-align:left;}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}.box{border:1px solid #ccc;padding:8px;text-align:center;background:#f9f9f9;}@media print{button{display:none;}}</style></head><body>
+      <button onclick="window.print()" style="padding:8px 16px;margin-bottom:10px;background:#0d6efd;color:#fff;border:none;border-radius:4px;font-weight:bold;">🖨️ PDF सेव्ह / प्रिंट करा</button>
+      <h2>🚛 डम्पर मासिक संपूर्ण हिशोब — ${ml} (${m})</h2>
+      <div class="grid">
+        <div class="box"><small>या महिन्यात जमा</small><br><b>₹${t.received}</b></div>
+        <div class="box"><small>खर्च + ड्रायव्हर + बचत</small><br><b style="color:red;">₹${t.totalCut}</b></div>
+        <div class="box"><small>निव्वळ नफा</small><br><b style="color:green;">₹${t.netProfit}</b></div>
+        <div class="box"><small>प्रत्येकी ५०%</small><br><b>₹${t.halfShare}</b></div>
+      </div>
+      <h3>१. खेपा आणि जमा (${t.mTrips.length} खेपा)</h3>
+      <table><thead><tr><th>तारीख</th><th>गाडी</th><th>पार्टी / मार्ग</th><th>ठरलेले</th><th>जमा</th><th>बाकी</th></tr></thead><tbody>
+        ${t.mTrips.map(x => { const ps = x.payments.reduce((s, p) => s + p.amt, 0); return `<tr><td>${x.date}</td><td>${x.veh || '-'}</td><td><b>${x.party}</b> (${x.route})</td><td>₹${x.total}</td><td>₹${ps}</td><td>₹${x.total - ps}</td></tr>`; }).join('') || '<tr><td colspan="6">खेपा नाहीत</td></tr>'}
+      </tbody></table>
+      <h3>२. खर्च (एकूण: ₹${t.expSum})</h3>
+      <table><thead><tr><th>तारीख</th><th>गाडी</th><th>प्रकार</th><th>तपशील</th><th>रक्कम</th></tr></thead><tbody>
+        ${t.mExps.map(x => `<tr><td>${x.date}</td><td>${x.veh || '-'}</td><td>${x.cat}</td><td>${x.note}</td><td>₹${x.amt}</td></tr>`).join('') || '<tr><td colspan="5">खर्च नाही</td></tr>'}
+      </tbody></table>
+      <h3>३. ड्रायव्हर पगार / उचल (एकूण दिले: ₹${t.drvPaid})</h3>
+      <table><thead><tr><th>तारीख</th><th>ड्रायव्हर</th><th>मोड</th><th>तपशील</th><th>रक्कम</th></tr></thead><tbody>
+        ${t.mDrvTxns.map(x => { const d = state.drivers.find(i => i.id === x.driverId); return `<tr><td>${x.date}</td><td>${d ? d.name : '-'}</td><td>${x.mode}</td><td>${x.note}</td><td>₹${x.amt}</td></tr>`; }).join('') || '<tr><td colspan="5">नोंद नाही</td></tr>'}
+      </tbody></table>
+      <h3>४. गाडी बचत (या महिन्यात बाजूला काढले: ₹${t.savDep} | एकूण शिल्लक बचत: ₹${savIn - savOut})</h3>
+      <h3>५. पार्टनर ५०-५० हिशोब व पेमेंट स्थिती</h3>
+      <table><thead><tr><th>पार्टनर</th><th>५०% हिस्सा</th><th>दिलेले</th><th>स्थिती</th><th>कधी व कसे दिले</th></tr></thead><tbody>${buildP('p1')}${buildP('p2')}</tbody></table>
+      </body></html>`);
     win.document.close();
   };
 
-  // ==================== MAIN MONTH-WISE RENDER ====================
+  // ==================== MAIN RENDER ====================
   window.renderAll = () => {
     const m = getActiveMonth();
     document.getElementById('activeMonthLabel').innerText = formatMonthLabel(m);
-
     const bytes = new Blob([JSON.stringify(state)]).size;
-    const kb = (bytes / 1024).toFixed(1);
-    const meter = document.getElementById('storageMeter');
-    meter.innerText = `${kb} KB / 1024 KB`;
-    meter.className = bytes > 800000 ? 'text-danger fw-bold' : 'text-success fw-bold';
+    storageMeter.innerText = `${(bytes / 1024).toFixed(1)} KB / 1024 KB`;
+    storageMeter.className = bytes > 800000 ? 'text-danger fw-bold' : 'text-success fw-bold';
 
-    const monthTrips = state.trips.filter(t => t.date.startsWith(m));
-    const monthExps = state.expenses.filter(e => e.date.startsWith(m));
+    const t = calcMonthTotals(m);
+    mReceived.innerText = '₹' + t.received;
+    mTripCount.innerText = t.mTrips.length;
+    mBilled.innerText = t.billed;
+    mPending.innerText = '₹' + t.pending;
+    mTotalCut.innerText = '₹' + t.totalCut;
+    mCutBreakup.innerText = `खर्च:₹${t.expSum} | ड्रायव्हर:₹${t.drvPaid} | बचत:₹${t.savDep}`;
+    mNetProfit.innerText = '₹' + t.netProfit;
+    mHalfLabel.innerText = 'प्रत्येकी ५०%: ₹' + t.halfShare;
 
-    let mBilled = 0, mPending = 0, mReceived = 0, mExpTotal = 0;
-    monthTrips.forEach(t => {
-      mBilled += t.total;
-      mPending += (t.total - t.payments.reduce((s, p) => s + p.amt, 0));
-    });
-    state.trips.forEach(t => t.payments.forEach(p => { if (p.date.startsWith(m)) mReceived += p.amt; }));
-    monthExps.forEach(e => mExpTotal += e.amt);
-
-    const mProfit = mReceived - mExpTotal;
-    document.getElementById('mTripCount').innerText = monthTrips.length;
-    document.getElementById('mBilled').innerText = 'भाडे: ₹' + mBilled;
-    document.getElementById('mPending').innerText = '₹' + mPending;
-    document.getElementById('mReceivedLabel').innerText = 'या महिन्यात जमा: ₹' + mReceived;
-    document.getElementById('mExpense').innerText = '₹' + mExpTotal;
-    document.getElementById('mExpCount').innerText = monthExps.length;
-    document.getElementById('mNetProfit').innerText = '₹' + mProfit;
-    document.getElementById('mHalfLabel').innerText = 'प्रत्येकी ५०%: ₹' + (mProfit / 2);
-
-    const qTrip = (document.getElementById('tripSearch').value || '').toLowerCase();
-    const fTrip = document.getElementById('tripFilter').value;
-    const filteredTrips = monthTrips.filter(t => {
-      const pend = t.total - t.payments.reduce((s, p) => s + p.amt, 0);
-      if (fTrip === 'pending' && pend <= 0) return false;
-      if (fTrip === 'paid' && pend > 0) return false;
-      if (qTrip && !(`${t.party} ${t.route} ${t.veh || ''}`.toLowerCase().includes(qTrip))) return false;
+    // 1. Trips
+    const qT = (tripSearch.value || '').toLowerCase(); const fT = tripFilter.value;
+    const fTrips = t.mTrips.filter(x => {
+      const pend = x.total - x.payments.reduce((s, p) => s + p.amt, 0);
+      if (fT === 'pending' && pend <= 0) return false;
+      if (fT === 'paid' && pend > 0) return false;
+      if (qT && !(`${x.party} ${x.route} ${x.veh || ''}`.toLowerCase().includes(qT))) return false;
       return true;
     });
+    tripList.innerHTML = fTrips.length ? fTrips.map(x => {
+      const ps = x.payments.reduce((s, p) => s + p.amt, 0); const pend = x.total - ps;
+      return `<div class="card p-2 mb-2 shadow-sm">
+        <div class="d-flex justify-content-between"><div><strong>${x.party} <small class="text-muted">(${x.date})</small></strong> ${x.veh ? `<span class="veh-badge">${x.veh}</span>` : ''} <span class="badge ${pend > 0 ? 'bg-warning text-dark' : 'bg-success'}">${pend > 0 ? 'बाकी ₹' + pend : 'पूर्ण ✓'}</span></div>
+        <div class="d-flex gap-1"><button class="btn btn-outline-secondary btn-icon" onclick="openEditTrip(${x.id})">✏️</button><button class="btn btn-outline-danger btn-icon" onclick="deleteTrip(${x.id})">🗑️</button></div></div>
+        <div class="small text-muted">${x.route}</div>
+        <div class="d-flex justify-content-between align-items-center mt-1"><span>ठरलेले: <b>₹${x.total}</b> | जमा: <b class="text-success">₹${ps}</b></span>${pend > 0 ? `<button class="btn btn-sm btn-outline-primary py-0" onclick="openPayModal(${x.id})">+ जमा करा</button>` : ''}</div>
+        ${x.payments.length ? `<div class="history-box small">${x.payments.map((p, i) => `<div class="d-flex justify-content-between"><span>• <b>${p.date}</b>: ₹${p.amt} (${p.mode}) - <i>${p.desc}</i></span><button class="btn btn-link text-danger p-0 fw-bold text-decoration-none" onclick="deletePaymentItem(${x.id},${i})">×</button></div>`).join('')}</div>` : ''}
+      </div>`;
+    }).join('') : `<div class="text-center text-muted small py-3">${formatMonthLabel(m)} मध्ये खेप नाही.</div>`;
 
-    tripList.innerHTML = filteredTrips.length === 0
-      ? `<div class="text-center text-muted small py-3">${formatMonthLabel(m)} मध्ये कोणतीही खेप नाही.</div>`
-      : filteredTrips.map(t => {
-        const paidSum = t.payments.reduce((s, p) => s + p.amt, 0);
-        const pend = t.total - paidSum;
-        const vehTag = t.veh ? `<span class="veh-badge ms-1">${t.veh}</span>` : '';
-        const payHtml = t.payments.length
-          ? `<div class="history-box small"><div class="fw-bold text-success mb-1">जमा हिस्ट्री:</div>${t.payments.map((p, idx) => `<div class="d-flex justify-content-between align-items-center py-0"><span>• <b>${p.date}</b>: ₹${p.amt} (${p.mode}) - <i>${p.desc}</i></span><button class="btn btn-link text-danger p-0 ms-2 text-decoration-none fw-bold" onclick="deletePaymentItem(${t.id}, ${idx})">×</button></div>`).join('')}</div>`
-          : '';
-        return `<div class="card p-2 mb-2 shadow-sm">
-          <div class="d-flex justify-content-between align-items-start">
-            <div><strong>${t.party} <small class="text-muted">(${t.date})</small></strong>${vehTag}<span class="badge ms-1 ${pend > 0 ? 'bg-warning text-dark' : 'bg-success'}">${pend > 0 ? 'बाकी: ₹' + pend : 'पूर्ण जमा'}</span></div>
-            <div class="d-flex gap-1"><button class="btn btn-outline-secondary btn-icon" onclick="openEditTrip(${t.id})">✏️</button><button class="btn btn-outline-danger btn-icon" onclick="deleteTrip(${t.id})">🗑️</button></div>
-          </div>
-          <div class="small text-muted">${t.route}</div>
-          <div class="d-flex justify-content-between align-items-center mt-1"><span>ठरलेले: <b>₹${t.total}</b> | जमा: <b class="text-success">₹${paidSum}</b></span>${pend > 0 ? `<button class="btn btn-sm btn-outline-primary py-0" onclick="openPayModal(${t.id})">+ जमा करा</button>` : ''}</div>
-          ${payHtml}
-        </div>`;
-      }).join('');
+    // 2. Expenses
+    const qE = (expSearch.value || '').toLowerCase();
+    const fExps = t.mExps.filter(x => !qE || `${x.cat} ${x.note} ${x.veh || ''}`.toLowerCase().includes(qE));
+    expList.innerHTML = fExps.length ? fExps.map(x => `<div class="card p-2 mb-2 shadow-sm"><div class="d-flex justify-content-between align-items-center"><div><strong>${x.cat} <small class="text-muted">(${x.date})</small></strong> ${x.veh ? `<span class="veh-badge">${x.veh}</span>` : ''}<div class="small text-muted">${x.note}</div></div><div class="d-flex align-items-center gap-2"><strong class="text-danger">-₹${x.amt}</strong><button class="btn btn-outline-secondary btn-icon" onclick="openEditExp(${x.id})">✏️</button><button class="btn btn-outline-danger btn-icon" onclick="deleteExp(${x.id})">🗑️</button></div></div></div>`).join('') : `<div class="text-center text-muted small py-3">${formatMonthLabel(m)} मध्ये खर्च नाही.</div>`;
 
-    const qExp = (document.getElementById('expSearch').value || '').toLowerCase();
-    const filteredExps = monthExps.filter(x => !qExp || `${x.cat} ${x.note} ${x.veh || ''}`.toLowerCase().includes(qExp));
+    // 3. Drivers
+    drvMonthLabel.innerText = formatMonthLabel(m);
+    const prevD = dtDriver.value;
+    dtDriver.innerHTML = state.drivers.length ? state.drivers.map(d => `<option value="${d.id}">${d.name}</option>`).join('') : `<option value="">-- आधी ड्रायव्हर जोडा --</option>`;
+    if (prevD) dtDriver.value = prevD;
 
-    expList.innerHTML = filteredExps.length === 0
-      ? `<div class="text-center text-muted small py-3">${formatMonthLabel(m)} मध्ये कोणताही खर्च नाही.</div>`
-      : filteredExps.map(x => `<div class="card p-2 mb-2 shadow-sm"><div class="d-flex justify-content-between align-items-center"><div><strong>${x.cat} <small class="text-muted">(${x.date})</small></strong>${x.veh ? `<span class="veh-badge ms-1">${x.veh}</span>` : ''}<div class="small text-muted">${x.note}</div></div><div class="d-flex align-items-center gap-2"><strong class="text-danger">- ₹${x.amt}</strong><button class="btn btn-outline-secondary btn-icon" onclick="openEditExp(${x.id})">✏️</button><button class="btn btn-outline-danger btn-icon" onclick="deleteExp(${x.id})">🗑️</button></div></div></div>`).join('');
+    driverSummaryList.innerHTML = state.drivers.length ? state.drivers.map(d => {
+      const paid = t.mDrvTxns.filter(x => x.driverId === d.id).reduce((s, x) => s + x.amt, 0);
+      const pend = d.salary - paid;
+      return `<div class="card p-2 mb-2 bg-light small"><div class="d-flex justify-content-between"><strong>${d.name} ${d.veh ? `<span class="veh-badge">${d.veh}</span>` : ''}</strong><button class="btn btn-outline-danger btn-icon" onclick="deleteDriver(${d.id})">🗑️</button></div><div class="d-flex justify-content-between mt-1"><span>पगार: <b>₹${d.salary}</b></span><span>दिले: <b class="text-primary">₹${paid}</b></span><b class="${pend > 0 ? 'text-danger' : 'text-success'}">${pend > 0 ? 'बाकी: ₹' + pend : 'पूर्ण ✓'}</b></div></div>`;
+    }).join('') : '<div class="small text-muted">ड्रायव्हर जोडलेला नाही.</div>';
 
-    renderPartners();
-    renderDrivers();
-    renderSavings();
-  };
+    driverTxnList.innerHTML = t.mDrvTxns.length ? t.mDrvTxns.map(x => {
+      const d = state.drivers.find(i => i.id === x.driverId);
+      return `<div class="border-bottom py-1 small d-flex justify-content-between"><span><b>${d ? d.name : 'ड्रायव्हर'}</b> (${x.date}) • ${x.mode} - ${x.note}</span><span><b class="text-danger">-₹${x.amt}</b> <button class="btn btn-outline-danger btn-icon ms-1" onclick="deleteDriverTxn(${x.id})">🗑️</button></span></div>`;
+    }).join('') : '<div class="small text-muted">या महिन्यात उचल/पगार नोंद नाही.</div>';
 
-  window.renderPartners = () => {
-    const selMonth = getActiveMonth();
-    wPartner.innerHTML = `<option value="p1">${state.partners.p1}</option><option value="p2">${state.partners.p2}</option>`;
-    const monthTxns = state.partnerTxns.filter(w => w.date.startsWith(selMonth));
-    withdrawList.innerHTML = monthTxns.length === 0
-      ? `<div class="small text-muted py-2">${formatMonthLabel(selMonth)} मध्ये कोणताही पार्टनर व्यवहार नाही.</div>`
-      : monthTxns.map(w => {
-        const badge = w.isAuto ? `<span class="auto-badge ms-1">ऑटो कॅरी-फॉरवर्ड</span>` : (w.type === 'repay' ? `<span class="repay-badge ms-1">परत जमा</span>` : '');
-        return `<div class="border-bottom py-1 small d-flex justify-content-between align-items-center gap-2"><div><b>${state.partners[w.partnerKey]}</b> (${w.date}) - ${w.desc} ${badge}</div><div class="d-flex align-items-center gap-1 flex-shrink-0"><span class="${w.type === 'withdraw' ? 'text-danger' : 'text-success'} fw-bold me-1">${w.type === 'withdraw' ? '-' : '+'}₹${w.amt}</span>${!w.isAuto ? `<button class="btn btn-outline-secondary btn-icon" onclick="openEditPartnerTxn(${w.id})">✏️</button>` : ''}<button class="btn btn-outline-danger btn-icon" onclick="deletePartnerTxn(${w.id})">🗑️</button></div></div>`;
-      }).join('');
+    // 4. Savings
+    let sIn = 0, sOut = 0; state.dumperSavings.forEach(s => s.type === 'deposit' ? sIn += s.amt : sOut += s.amt);
+    savTotalIn.innerText = '₹' + sIn; savTotalOut.innerText = '₹' + sOut; savBalance.innerText = '₹' + (sIn - sOut);
+    savingHistoryList.innerHTML = state.dumperSavings.length ? state.dumperSavings.map(s => `<div class="border-bottom py-2 small d-flex justify-content-between align-items-center"><div><span class="badge ${s.type === 'deposit' ? 'bg-success' : 'bg-danger'}">${s.type === 'deposit' ? 'बचत जमा' : 'वापरले'}</span> <b>${s.date}</b> (${formatMonthLabel(s.forMonth)})<div class="text-muted">${s.note}</div></div><div><strong class="${s.type === 'deposit' ? 'text-success' : 'text-danger'}">${s.type === 'deposit' ? '+' : '-'}₹${s.amt}</strong> <button class="btn btn-outline-danger btn-icon ms-1" onclick="deleteSaving(${s.id})">🗑️</button></div></div>`).join('') : '<div class="small text-muted">बचत नोंद नाही.</div>';
 
-    let mRec = 0, mExp = 0, p1Adj = 0, p2Adj = 0;
-    state.trips.forEach(t => t.payments.forEach(p => { if (p.date.startsWith(selMonth)) mRec += p.amt; }));
-    state.expenses.forEach(e => { if (e.date.startsWith(selMonth)) mExp += e.amt; });
-    monthTxns.forEach(tx => { const d = tx.type === 'withdraw' ? -tx.amt : tx.amt; if (tx.partnerKey === 'p1') p1Adj += d; else p2Adj += d; });
-
-    const half = (mRec - mExp) / 2;
-    const p1Net = half + p1Adj, p2Net = half + p2Adj;
-    const locked = state.settlements.find(s => s.month === selMonth);
-
-    monthlyCalcBox.innerHTML = `
-      <div class="small mb-2"><b>${formatMonthLabel(selMonth)}</b> — जमा: <b>₹${mRec}</b> | खर्च: <b class="text-danger">₹${mExp}</b> | निव्वळ नफा: <b class="text-success">₹${mRec - mExp}</b> (प्रत्येकी ५०%: <b>₹${half}</b>)</div>
-      <table class="table table-sm table-bordered small mb-2">
-        <thead class="table-light"><tr><th>पार्टनर</th><th>५०% हिस्सा</th><th>समायोजन (+/-)</th><th>अंतिम हिशोब</th></tr></thead>
-        <tbody>
-          <tr><td><b>${state.partners.p1}</b></td><td>₹${half}</td><td>${p1Adj >= 0 ? '+₹' + p1Adj : '-₹' + Math.abs(p1Adj)}</td><td class="fw-bold ${p1Net >= 0 ? 'text-success' : 'text-danger'}">${p1Net >= 0 ? 'देणे: ₹' + p1Net : 'येणे बाकी: ₹' + Math.abs(p1Net)}</td></tr>
-          <tr><td><b>${state.partners.p2}</b></td><td>₹${half}</td><td>${p2Adj >= 0 ? '+₹' + p2Adj : '-₹' + Math.abs(p2Adj)}</td><td class="fw-bold ${p2Net >= 0 ? 'text-success' : 'text-danger'}">${p2Net >= 0 ? 'देणे: ₹' + p2Net : 'येणे बाकी: ₹' + Math.abs(p2Net)}</td></tr>
-        </tbody>
-      </table>
-      <button class="btn ${locked ? 'btn-secondary' : 'btn-success'} btn-sm w-100" ${locked ? 'disabled' : ''} onclick="saveMonthlySettlement('${selMonth}', ${p1Net}, ${p2Net})">${locked ? `🔒 ${formatMonthLabel(selMonth)} लॉक झाला आहे` : `${formatMonthLabel(selMonth)} लॉक करा आणि बाकी पुढे ट्रान्सफर करा`}</button>`;
-
-    // settlementList.innerHTML = state.settlements.length === 0
-    //   ? '<div class="small text-muted">अजून एकाही महिन्याचा हिशोब लॉक केलेला नाही.</div>'
-    //   : state.settlements.map(s => `<div class="card p-2 mb-2 bg-light small"><div class="d-flex justify-content-between fw-bold"><span>🔒 ${formatMonthLabel(s.month)} (${s.month})</span><span class="text-muted fw-normal">लॉक: ${s.lockedAt}</span></div><div>${state.partners.p1}: <b>${s.p1Net >= 0 ? 'देणे ₹' + s.p1Net : 'येणे बाकी ₹' + Math.abs(s.p1Net)}</b> | ${state.partners.p2}: <b>${s.p2Net >= 0 ? 'देणे ₹' + s.p2Net : 'येणे बाकी ₹' + Math.abs(s.p2Net)}</b></div><div class="text-muted" style="font-size:12px;">${s.autoNote}</div></div>`).join('');
-    settlementList.innerHTML = state.settlements.length === 0
-      ? '<div class="small text-muted">अजून एकाही महिन्याचा हिशोब लॉक केलेला नाही.</div>'
-      : state.settlements.map(s => {
-        const payouts = s.payouts || { p1: [], p2: [] };
-
-        const renderPartnerPayRow = (key, netAmt) => {
-          const pName = state.partners[key];
-          const absAmt = Math.abs(netAmt);
-          if (netAmt === 0) {
-            return `<div class="border-top pt-1 mt-1 small"><b>${pName}:</b> <span class="badge bg-success">हिशोब पूर्ण क्लिअर (₹0)</span></div>`;
-          }
-          const list = payouts[key] || [];
-          const paidSum = list.reduce((sum, x) => sum + x.amt, 0);
-          const pending = absAmt - paidSum;
-          const labelType = netAmt > 0 ? 'देणे' : 'घेणे';
-
-          const statusBadge = pending <= 0
-            ? `<span class="badge bg-success ms-1">पूर्ण दिले/मिळाले ✓</span>`
-            : `<span class="badge bg-warning text-dark ms-1">बाकी: ₹${pending}</span>`;
-
-          const btnHtml = pending > 0
-            ? `<button class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:11px;" onclick="addPartnerPayout(${s.id}, '${key}')">+ पैसे दिले नोंदवा</button>`
-            : '';
-
-          const histHtml = list.length
-            ? `<div class="ps-2 mt-1 border-start border-2 border-success" style="font-size:11px;">
-                ${list.map((p, i) => `
-                  <div class="d-flex justify-content-between align-items-center">
-                    <span>• <b>${p.date}</b>: ₹${p.amt} (${p.mode}) - <i>${p.note}</i></span>
-                    <button class="btn btn-link text-danger p-0 ms-2 text-decoration-none fw-bold" onclick="deletePartnerPayout(${s.id}, '${key}', ${i})">×</button>
-                  </div>`).join('')}
-               </div>`
-            : '';
-
-          return `<div class="border-top pt-2 mt-2 small">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-1">
-              <div><b>${pName}</b> (${labelType}: <b>₹${absAmt}</b> | जमा/दिले: <b class="text-success">₹${paidSum}</b>) ${statusBadge}</div>
-              ${btnHtml}
-            </div>
-            ${histHtml}
-          </div>`;
-        };
-
-        return `<div class="card p-2 mb-2 bg-light small">
-          <div class="d-flex justify-content-between fw-bold mb-1">
-            <span>🔒 ${formatMonthLabel(s.month)} (${s.month})</span>
-            <span class="text-muted fw-normal">लॉक तारीख: ${s.lockedAt}</span>
-          </div>
-          ${renderPartnerPayRow('p1', s.p1Net)}
-          ${renderPartnerPayRow('p2', s.p2Net)}
-          <div class="text-muted mt-2 pt-1 border-top" style="font-size:11px;">${s.autoNote}</div>
-        </div>`;
-      }).join('');
-  };
-
-  // ==================== RENDER DRIVERS (MONTH-WISE) ====================
-  window.renderDrivers = () => {
-    const m = getActiveMonth();
-    document.getElementById('drvMonthLabel').innerText = formatMonthLabel(m);
-    const sel = document.getElementById('dtDriver');
-    const prevVal = sel.value;
-    sel.innerHTML = state.drivers.length
-      ? state.drivers.map(d => `<option value="${d.id}">${d.name} ${d.veh ? '(' + d.veh + ')' : ''}</option>`).join('')
-      : `<option value="">-- आधी ड्रायव्हर जोडा --</option>`;
-    if (prevVal && state.drivers.some(d => String(d.id) === prevVal)) sel.value = prevVal;
-
-    const monthDrvTxns = state.driverTxns.filter(dt => dt.date.startsWith(m));
-
-    driverSummaryList.innerHTML = state.drivers.length === 0
-      ? '<div class="small text-muted">अजून एकही ड्रायव्हर जोडलेला नाही. वरच्या फॉर्ममधून जोडा.</div>'
-      : state.drivers.map(d => {
-        const paid = monthDrvTxns.filter(dt => dt.driverId === d.id).reduce((s, dt) => s + dt.amt, 0);
-        const pending = d.salary - paid;
-        return `<div class="card p-2 mb-2 bg-light small">
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <strong>${d.name}</strong> ${d.veh ? `<span class="veh-badge ms-1">${d.veh}</span>` : ''}
-            </div>
-            <button class="btn btn-outline-danger btn-icon" title="ड्रायव्हर काढा" onclick="deleteDriver(${d.id})">🗑️</button>
-          </div>
-          <div class="d-flex justify-content-between mt-1">
-            <span>ठरलेला पगार: <b>₹${d.salary}</b></span>
-            <span>दिलेले (उचल): <b class="text-primary">₹${paid}</b></span>
-            <span class="fw-bold ${pending > 0 ? 'text-danger' : 'text-success'}">${pending > 0 ? 'देणे बाकी: ₹' + pending : (pending < 0 ? 'जास्त दिले: ₹' + Math.abs(pending) : 'पूर्ण दिले ✓')}</span>
-          </div>
-        </div>`;
-      }).join('');
-
-    driverTxnList.innerHTML = monthDrvTxns.length === 0
-      ? `<div class="small text-muted">${formatMonthLabel(m)} मध्ये कोणतीही उचल किंवा पगार नोंद नाही.</div>`
-      : monthDrvTxns.map(dt => {
-        const drv = state.drivers.find(d => d.id === dt.driverId);
-        return `<div class="border-bottom py-1 small d-flex justify-content-between align-items-center">
-          <div><b>${drv ? drv.name : 'ड्रायव्हर'}</b> (${dt.date}) • ${dt.mode} - <i>${dt.note}</i></div>
-          <div class="d-flex align-items-center gap-2">
-            <b class="text-danger">-₹${dt.amt}</b>
-            <button class="btn btn-outline-danger btn-icon" onclick="deleteDriverTxn(${dt.id})">🗑️</button>
-          </div>
-        </div>`;
-      }).join('');
-  };
-
-  // ==================== RENDER DUMPER SAVINGS (ALL-TIME CUMULATIVE) ====================
-  window.renderSavings = () => {
-    let totalIn = 0, totalOut = 0;
-    state.dumperSavings.forEach(sv => {
-      if (sv.type === 'deposit') totalIn += sv.amt;
-      else totalOut += sv.amt;
-    });
-    document.getElementById('savTotalIn').innerText = '₹' + totalIn;
-    document.getElementById('savTotalOut').innerText = '₹' + totalOut;
-    document.getElementById('savBalance').innerText = '₹' + (totalIn - totalOut);
-
-    savingHistoryList.innerHTML = state.dumperSavings.length === 0
-      ? '<div class="small text-muted">अजून बचतीची कोणतीही नोंद केलेली नाही.</div>'
-      : state.dumperSavings.map(sv => {
-        const isDep = sv.type === 'deposit';
-        return `<div class="border-bottom py-2 small d-flex justify-content-between align-items-center gap-2">
+    // 5. Simple Partner Settlement
+    pMonthTitle.innerText = formatMonthLabel(m);
+    const mPays = state.partnerPayouts.filter(pp => pp.month === m);
+    const buildPartnerCard = (key) => {
+      const list = mPays.filter(x => x.partnerKey === key);
+      const paid = list.reduce((s, x) => s + x.amt, 0);
+      const rem = t.halfShare - paid;
+      return `<div class="card p-2 mb-2 bg-light">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
           <div>
-            <span class="badge ${isDep ? 'bg-success' : 'bg-danger'} me-1">${isDep ? 'बचत जमा' : 'वापरले'}</span>
-            <b>${sv.date}</b> ${sv.forMonth ? `<span class="text-muted">(${formatMonthLabel(sv.forMonth)})</span>` : ''}
-            <div class="text-muted mt-0">${sv.note}</div>
+            <strong style="font-size:15px;">${state.partners[key]}</strong>
+            <span class="badge ms-1 ${rem <= 0 ? 'bg-success' : 'bg-warning text-dark'}">${rem <= 0 ? 'पूर्ण दिले ✓' : 'अजून देणे बाकी: ₹' + rem}</span>
           </div>
-          <div class="d-flex align-items-center gap-2 flex-shrink-0">
-            <strong class="${isDep ? 'text-success' : 'text-danger'}">${isDep ? '+' : '-'}₹${sv.amt}</strong>
-            <button class="btn btn-outline-danger btn-icon" onclick="deleteSaving(${sv.id})">🗑️</button>
-          </div>
-        </div>`;
-      }).join('');
+          <button class="btn btn-primary btn-sm fw-bold" onclick="openPartnerPayModal('${key}', ${rem})">+ पैसे दिले</button>
+        </div>
+        <div class="small mt-1">या महिन्याचा ५०% हिस्सा: <b>₹${t.halfShare}</b> | आतापर्यंत दिले: <b class="text-success">₹${paid}</b></div>
+        ${list.length ? `<div class="history-box small">${list.map(x => `<div class="d-flex justify-content-between"><span>• <b>${x.date}</b>: ₹${x.amt} (${x.mode}) - <i>${x.note}</i></span><button class="btn btn-link text-danger p-0 fw-bold text-decoration-none" onclick="deletePartnerPay(${x.id})">×</button></div>`).join('')}</div>` : '<div class="small text-muted mt-1">अजून या महिन्याचे पैसे दिलेले नाहीत.</div>'}
+      </div>`;
+    };
+
+    partnerSimpleBox.innerHTML = `
+      <div class="p-2 mb-3 bg-white border rounded small">
+        <div>या महिन्यात एकूण जमा (खेपांचे पैसे): <b class="text-primary">₹${t.received}</b></div>
+        <div>वजा: खर्च <b class="text-danger">₹${t.expSum}</b> + ड्रायव्हर पगार <b class="text-danger">₹${t.drvPaid}</b> + गाडी बचत <b style="color:#6f42c1;">₹${t.savDep}</b> = <b class="text-danger">₹${t.totalCut}</b></div>
+        <div class="mt-1 pt-1 border-top"><b>निव्वळ नफा: <span class="text-success">₹${t.netProfit}</span></b> (प्रत्येकी ५०%: <b>₹${t.halfShare}</b>)</div>
+      </div>
+      ${buildPartnerCard('p1')}
+      ${buildPartnerCard('p2')}`;
   };
 </script>
 </body>
